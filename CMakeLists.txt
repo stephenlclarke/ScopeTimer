@@ -782,10 +782,12 @@ if(ENABLE_SONAR)
               -P ${CMAKE_SOURCE_DIR}/cmake/RequireSonarMainBranch.cmake
       COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target sonar_bw
       COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target coverage
-      COMMAND ${SONAR_SCANNER_EXE}
-              --define sonar.projectBaseDir=${CMAKE_SOURCE_DIR}
-              --define sonar.cfamily.compile-commands=${SONAR_BW_OUT}/compile_commands.json
-              --define sonar.coverageReportPaths=${CMAKE_BINARY_DIR}/sonarqube-coverage.xml
+      COMMAND ${CMAKE_COMMAND}
+              -DSCOPETIMER_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
+              -DSCOPETIMER_SCANNER:FILEPATH=${SONAR_SCANNER_EXE}
+              -DSCOPETIMER_COMPILE_COMMANDS:FILEPATH=${SONAR_BW_OUT}/compile_commands.json
+              -DSCOPETIMER_COVERAGE_REPORT:FILEPATH=${CMAKE_BINARY_DIR}/sonarqube-coverage.xml
+              -P ${CMAKE_SOURCE_DIR}/cmake/RunSonarScanner.cmake
       WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
       VERBATIM
     )

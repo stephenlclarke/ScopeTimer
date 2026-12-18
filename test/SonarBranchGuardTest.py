@@ -171,6 +171,38 @@ class SonarBranchGuardTests(unittest.TestCase):
             self.assertEqual(guarded.returncode, 0, guarded.stdout)
             self.assertIn("guard passed (git)", guarded.stdout)
 
+    def test_scanner_receives_current_main_commit_as_version(self) -> None:
+        scanner = shutil.which("echo")
+        if scanner is None:
+            self.skipTest("an external echo executable is required")
+        with tempfile.TemporaryDirectory(prefix="scopetimer-sonar-version-") as temp:
+            repo = Path(temp) / "main checkout"
+            self.initialize_repo(repo, "main")
+            revision = subprocess.check_output(
+                [str(self.git), "-C", str(repo), "rev-parse", "HEAD"], text=True
+            ).strip()
+            env = os.environ.copy()
+            env.pop("GITHUB_REF_NAME", None)
+
+            scan = subprocess.run(
+                [
+                    str(self.cmake),
+                    f"-DSCOPETIMER_SOURCE_DIR:PATH={repo}",
+                    f"-DSCOPETIMER_SCANNER:FILEPATH={scanner}",
+                    f"-DSCOPETIMER_COMPILE_COMMANDS:FILEPATH={repo / 'compile_commands.json'}",
+                    f"-DSCOPETIMER_COVERAGE_REPORT:FILEPATH={repo / 'coverage.xml'}",
+                    "-P",
+                    str(GUARD_SCRIPT.with_name("RunSonarScanner.cmake")),
+                ],
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(scan.returncode, 0, scan.stdout)
+            self.assertIn(f"sonar.projectVersion={revision}", scan.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
