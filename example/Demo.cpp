@@ -147,16 +147,13 @@ static void loopedWork(int iterations) {
 // Example 6: Multithreaded timing.
 static void threadedWork(int threads) {
     SCOPE_TIMER("threadedWork:total");
-    std::vector<std::thread> tg;
+    std::vector<std::jthread> tg;
     tg.reserve(static_cast<std::size_t>(threads));
     for (int i = 0; i < threads; ++i) {
         tg.emplace_back([i] {
             SCOPE_TIMER("threadedWork:worker");
             busyFor(std::chrono::microseconds{500 + (i * 200)});
         });
-    }
-    for (auto& t : tg) {
-        t.join();
     }
 }
 

@@ -209,8 +209,7 @@ private:
 };
 
 static void hotPathBenchmarkWorker(int rounds, BenchTimerMode timerMode) {
-    const std::size_t batchSize = 256U;
-    const auto batch = workload::makeTelemetryBatch(batchSize);
+    const auto batch = workload::makeTelemetryBatch(256U);
     TelemetryTotals totals{};
 
     for (int round = 0; round < rounds; ++round) {
@@ -251,15 +250,27 @@ static void hotPathBenchmark(int iterations, const BenchmarkRuntimeOptions& runt
         return;
     }
 
-    std::vector<std::thread> workers;
-    workers.reserve(static_cast<std::size_t>(threadCount));
-    for (int i = 0; i < threadCount; ++i) {
-        workers.emplace_back([rounds, timerMode] {
-            hotPathBenchmarkWorker(rounds, timerMode);
-        });
+    const auto workerCount = static_cast<std::size_t>(threadCount);
+    std::vector<std::exception_ptr> failures(workerCount);
+    {
+        // Declare workers after the error slots so threads join before those
+        // slots are destroyed, including when thread creation fails.
+        std::vector<std::jthread> workers;
+        workers.reserve(workerCount);
+        for (auto& failure : failures) {
+            workers.emplace_back([rounds, timerMode, &failure] {
+                try {
+                    hotPathBenchmarkWorker(rounds, timerMode);
+                } catch (...) {
+                    failure = std::current_exception();
+                }
+            });
+        }
     }
-    for (auto& worker : workers) {
-        worker.join();
+    for (const auto& failure : failures) {
+        if (failure) {
+            std::rethrow_exception(failure);
+        }
     }
 }
 
