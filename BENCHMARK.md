@@ -22,59 +22,59 @@ Current runs measure elapsed time inside the executable using `steady_clock`, in
 
 ## Current benchmark snapshot
 
-- Recorded at: `2026-12-18T18:27:18+00:00`
-- Commit: `5484a89`
-- Subject: fix(examples): join workers on failure
-- Branch: `review/benchmark-error-path`
+- Recorded at: `2026-12-18T18:45:06+00:00`
+- Commit: `2e73aa7`
+- Subject: fix(benchmark): prepare worker input before launching threads
+- Branch: `main`
 - Dirty worktree: yes
-- Config: `binary=./build-review/benchmark-build/Benchmark`, `build_dir=./build-review/benchmark-build`, `scenario=hotpath-bench`, `iterations=5`, `runs=8`, `threads=4`, `sink_bytes=4096`, `cxx_flags=-O3`
+- Config: `binary=./build-hint-matrix/benchmark-build/Benchmark`, `build_dir=./build-hint-matrix/benchmark-build`, `scenario=hotpath-bench`, `iterations=5`, `runs=8`, `threads=4`, `sink_bytes=4096`, `cxx_flags=-O3`
 - Timing method: `steady-clock-v1`
-- Comparison fingerprint: `b5211fe1cd9d5a0ea396ae14be30248940be88c3d32db1aabee40ac23452cfec`
-- Comparison baseline: last benchmark checked in to `main`: `2026-12-18T18:20:01+00:00` on `ded4813`
+- Comparison fingerprint: `2f0d3cbf452ede449b5e7ef688a8530234fd1b24da7dbfb2768ca34c6a4bd571`
+- Comparison baseline: last benchmark checked in to `main`: `2026-12-18T18:27:18+00:00` on `5484a89`
 - Delta source: per-record overhead when available, otherwise mean overhead.
 
 ## Benchmark host
 
 - System: `macOS-27.2.1-arm64-arm-64bit-Mach-O` (arm64), Python `3.15.3`.
-- CPU: `arm`, physical cores `None`, logical cores `18`.
+- CPU: `Apple M5 Pro`, physical cores `18`, logical cores `18`.
 - Memory: `24.00 GiB` (25769803776 bytes).
-- Disk: `1.81 TiB` total, `843.05 GiB` free, `1015.09 GiB` used.
-- Disk details: filesystem=`/dev/disk3s1s1`, mount_point=`/`, capacity=`55%`.
+- Disk: `1.81 TiB` total, `843.65 GiB` free, `1014.49 GiB` used.
+- Disk details: filesystem=`/dev/disk3s1s1`, filesystem_type=`apfs`, device_node=`/dev/disk3s1s1`, mount_point=`/`, capacity=`55%`, solid_state=`True`, internal=`True`, smart_status=`Verified`, bus_protocol=`Apple Fabric`.
 
 ## Benchmark toolchain
 
 - Compiler: `Apple clang version 21.0.0 (clang-2100.5.3.3)`.
 - Compiler path: `/usr/bin/c++`.
-- Benchmark binary SHA-256: `e29739fbbad2a92fdabbcbc8b7915eba520dcfb67d66b6bdc9759bde92f5c280`.
+- Benchmark binary SHA-256: `69932ef914f4b9ce4f805cebbb260a7ba1153919ea1467c7ea50a49c5e87a976`.
 
 ## Current speed breakdown
 
-- Fastest single-thread measured configuration: Hot-path timer, null sink at `0.027us/record` (`26.573ns/record`).
+- Fastest single-thread measured configuration: Hot-path timer, null sink at `0.027us/record` (`26.546ns/record`).
 - Fastest single-thread configuration settings: `SCOPE_TIMER_BENCH_SINK=NULL`, `SCOPE_TIMER_BENCH_TIMER=HOTPATH`, `SCOPE_TIMER_WALLTIME=0`.
 
 | Configuration | Measurement | Cost per record | Nanoseconds per record | Mean overhead | Enabled mean | Key settings |
 | --- | --- | --- | --- | --- | --- | --- |
-| Standard timer, default sink | Single-thread estimate | `1.492us` | `1491.950ns` | `0.114592s` | `0.120768s` | default |
-| Standard timer, wall time disabled | Single-thread estimate | `1.424us` | `1423.781ns` | `0.109356s` | `0.115488s` | `SCOPE_TIMER_WALLTIME=0` |
-| Standard timer, null sink | Single-thread estimate | `0.031us` | `30.831ns` | `0.002368s` | `0.008469s` | `SCOPE_TIMER_BENCH_SINK=NULL`, `SCOPE_TIMER_WALLTIME=0` |
-| Standard timer, buffered sink | Single-thread estimate | `0.045us` | `44.742ns` | `0.003436s` | `0.009540s` | `SCOPE_TIMER_BENCH_SINK=BUFFERED`, `SCOPE_TIMER_WALLTIME=0` |
-| Standard timer, buffered sink (threaded stress) | Aggregate throughput cost | `0.250us` | `250.442ns` | `0.076938s` | `0.083754s` | `SCOPE_TIMER_BENCH_SINK=BUFFERED`, `SCOPE_TIMER_BENCH_SINK_BYTES=4096`, `SCOPE_TIMER_BENCH_THREADS=4`, `SCOPE_TIMER_WALLTIME=0` |
-| Standard timer, async sink | Aggregate throughput cost | `0.010us` | `10.293ns` | `0.003162s` | `0.010071s` | `SCOPE_TIMER_BENCH_SINK=ASYNC`, `SCOPE_TIMER_BENCH_SINK_BYTES=65536`, `SCOPE_TIMER_BENCH_THREADS=4`, `SCOPE_TIMER_WALLTIME=0` |
-| Hot-path timer, async sink | Aggregate throughput cost | `0.008us` | `7.615ns` | `0.002339s` | `0.009151s` | `SCOPE_TIMER_BENCH_SINK=ASYNC`, `SCOPE_TIMER_BENCH_SINK_BYTES=65536`, `SCOPE_TIMER_BENCH_THREADS=4`, `SCOPE_TIMER_BENCH_TIMER=HOTPATH`, `SCOPE_TIMER_WALLTIME=0` |
-| Hot-path timer, null sink | Single-thread estimate | `0.027us` | `26.573ns` | `0.002041s` | `0.008294s` | `SCOPE_TIMER_BENCH_SINK=NULL`, `SCOPE_TIMER_BENCH_TIMER=HOTPATH`, `SCOPE_TIMER_WALLTIME=0` |
+| Standard timer, default sink | Single-thread estimate | `1.573us` | `1573.443ns` | `0.120851s` | `0.126968s` | default |
+| Standard timer, wall time disabled | Single-thread estimate | `1.430us` | `1430.343ns` | `0.109860s` | `0.115888s` | `SCOPE_TIMER_WALLTIME=0` |
+| Standard timer, null sink | Single-thread estimate | `0.030us` | `30.304ns` | `0.002328s` | `0.008349s` | `SCOPE_TIMER_BENCH_SINK=NULL`, `SCOPE_TIMER_WALLTIME=0` |
+| Standard timer, buffered sink | Single-thread estimate | `0.042us` | `41.775ns` | `0.003209s` | `0.009250s` | `SCOPE_TIMER_BENCH_SINK=BUFFERED`, `SCOPE_TIMER_WALLTIME=0` |
+| Standard timer, buffered sink (threaded stress) | Aggregate throughput cost | `0.232us` | `232.457ns` | `0.071413s` | `0.078124s` | `SCOPE_TIMER_BENCH_SINK=BUFFERED`, `SCOPE_TIMER_BENCH_SINK_BYTES=4096`, `SCOPE_TIMER_BENCH_THREADS=4`, `SCOPE_TIMER_WALLTIME=0` |
+| Standard timer, async sink | Aggregate throughput cost | `0.011us` | `10.717ns` | `0.003292s` | `0.010033s` | `SCOPE_TIMER_BENCH_SINK=ASYNC`, `SCOPE_TIMER_BENCH_SINK_BYTES=65536`, `SCOPE_TIMER_BENCH_THREADS=4`, `SCOPE_TIMER_WALLTIME=0` |
+| Hot-path timer, async sink | Aggregate throughput cost | `0.007us` | `6.602ns` | `0.002028s` | `0.008761s` | `SCOPE_TIMER_BENCH_SINK=ASYNC`, `SCOPE_TIMER_BENCH_SINK_BYTES=65536`, `SCOPE_TIMER_BENCH_THREADS=4`, `SCOPE_TIMER_BENCH_TIMER=HOTPATH`, `SCOPE_TIMER_WALLTIME=0` |
+| Hot-path timer, null sink | Single-thread estimate | `0.027us` | `26.546ns` | `0.002039s` | `0.008065s` | `SCOPE_TIMER_BENCH_SINK=NULL`, `SCOPE_TIMER_BENCH_TIMER=HOTPATH`, `SCOPE_TIMER_WALLTIME=0` |
 
 ## Profile results
 
 | Profile | Measurement | Cost per record | Mean overhead | Enabled mean | Log lines | Delta vs main baseline | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Standard timer, default sink | Single-thread estimate | `1.492us` | `0.114592s` (1856.599%) | `0.120768s` | `76807` | -0.198us (-11.7%) | faster |
-| Standard timer, wall time disabled | Single-thread estimate | `1.424us` | `0.109356s` (1783.699%) | `0.115488s` | `76807` | -0.105us (-6.9%) | faster |
-| Standard timer, null sink | Single-thread estimate | `0.031us` | `0.002368s` (38.824%) | `0.008469s` | `0` | -0.000us (-1.6%) | unchanged |
-| Standard timer, buffered sink | Single-thread estimate | `0.045us` | `0.003436s` (56.317%) | `0.009540s` | `76807` | +0.001us (+1.5%) | unchanged |
-| Standard timer, buffered sink (threaded stress) | Aggregate throughput cost | `0.250us` | `0.076938s` (1129.213%) | `0.083754s` | `307207` | +0.002us (+0.9%) | unchanged |
-| Standard timer, async sink | Aggregate throughput cost | `0.010us` | `0.003162s` (45.783%) | `0.010071s` | `307207` | +0.000us (+4.1%) | slower |
-| Hot-path timer, async sink | Aggregate throughput cost | `0.008us` | `0.002339s` (34.344%) | `0.009151s` | `307207` | +0.005us (+152.1%) | slower |
-| Hot-path timer, null sink | Single-thread estimate | `0.027us` | `0.002041s` (32.635%) | `0.008294s` | `0` | +0.016us (+155.0%) | slower |
+| Standard timer, default sink | Single-thread estimate | `1.573us` | `0.120851s` (1975.417%) | `0.126968s` | `76807` | incomparable configuration | incomparable |
+| Standard timer, wall time disabled | Single-thread estimate | `1.430us` | `0.109860s` (1822.759%) | `0.115888s` | `76807` | incomparable configuration | incomparable |
+| Standard timer, null sink | Single-thread estimate | `0.030us` | `0.002328s` (38.647%) | `0.008349s` | `0` | incomparable configuration | incomparable |
+| Standard timer, buffered sink | Single-thread estimate | `0.042us` | `0.003209s` (53.116%) | `0.009250s` | `76807` | incomparable configuration | incomparable |
+| Standard timer, buffered sink (threaded stress) | Aggregate throughput cost | `0.232us` | `0.071413s` (1064.024%) | `0.078124s` | `307207` | incomparable configuration | incomparable |
+| Standard timer, async sink | Aggregate throughput cost | `0.011us` | `0.003292s` (48.840%) | `0.010033s` | `307207` | incomparable configuration | incomparable |
+| Hot-path timer, async sink | Aggregate throughput cost | `0.007us` | `0.002028s` (30.128%) | `0.008761s` | `307207` | incomparable configuration | incomparable |
+| Hot-path timer, null sink | Single-thread estimate | `0.027us` | `0.002039s` (33.837%) | `0.008065s` | `0` | incomparable configuration | incomparable |
 
 Full historical results remain in
 `benchmarks/demo_benchmark_history.json`.
@@ -86,14 +86,14 @@ The commands below rerun one profile at a time through
 `SCOPE_TIMER=0` and `SCOPE_TIMER=1` passes for you; the `--env` flags
 shown here are only the profile-specific knobs.
 
-These examples use `binary=./build-review/benchmark-build/Benchmark`, `scenario=hotpath-bench`, `iterations=5`, `runs=8`, `threads=4`, and a default `sink_bytes=4096` for profiles that do not override it below.
+These examples use `binary=./build-hint-matrix/benchmark-build/Benchmark`, `scenario=hotpath-bench`, `iterations=5`, `runs=8`, `threads=4`, and a default `sink_bytes=4096` for profiles that do not override it below.
 
 ### Standard timer, default sink
 
 Baseline ScopeTimer cost with the normal synchronous sink and wall-clock timestamps enabled.
 
 ```bash
-python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8
+python3 scripts/benchmark_demo.py --binary ./build-hint-matrix/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8
 ```
 
 ### Standard timer, wall time disabled
@@ -101,7 +101,7 @@ python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchm
 Standard timer with `SCOPE_TIMER_WALLTIME=0` so the report shows the cost of dropping `start=` and `end=` timestamp formatting.
 
 ```bash
-python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_WALLTIME=0
+python3 scripts/benchmark_demo.py --binary ./build-hint-matrix/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_WALLTIME=0
 ```
 
 ### Standard timer, null sink
@@ -109,7 +109,7 @@ python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchm
 Standard timer routed to a no-op sink so the benchmark measures ScopeTimer framework overhead without output I/O.
 
 ```bash
-python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_BENCH_SINK=NULL --env SCOPE_TIMER_WALLTIME=0
+python3 scripts/benchmark_demo.py --binary ./build-hint-matrix/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_BENCH_SINK=NULL --env SCOPE_TIMER_WALLTIME=0
 ```
 
 ### Standard timer, buffered sink
@@ -117,7 +117,7 @@ python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchm
 Single-thread run with the thread-buffered sink enabled to show how much caller-thread write overhead falls when flushes are batched.
 
 ```bash
-python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_BENCH_SINK=BUFFERED --env SCOPE_TIMER_WALLTIME=0
+python3 scripts/benchmark_demo.py --binary ./build-hint-matrix/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_BENCH_SINK=BUFFERED --env SCOPE_TIMER_WALLTIME=0
 ```
 
 ### Standard timer, buffered sink (threaded stress)
@@ -125,7 +125,7 @@ python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchm
 Multi-threaded buffered run that stresses contention and cross-thread flush behavior under the standard timer format.
 
 ```bash
-python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_BENCH_SINK=BUFFERED --env SCOPE_TIMER_BENCH_SINK_BYTES=4096 --env SCOPE_TIMER_BENCH_THREADS=4 --env SCOPE_TIMER_WALLTIME=0
+python3 scripts/benchmark_demo.py --binary ./build-hint-matrix/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_BENCH_SINK=BUFFERED --env SCOPE_TIMER_BENCH_SINK_BYTES=4096 --env SCOPE_TIMER_BENCH_THREADS=4 --env SCOPE_TIMER_WALLTIME=0
 ```
 
 ### Standard timer, async sink
@@ -133,7 +133,7 @@ python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchm
 Multi-threaded run with the async sink so flush work moves to the background writer instead of the calling thread, using a 64 KiB handoff size to reduce enqueue frequency.
 
 ```bash
-python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_BENCH_SINK=ASYNC --env SCOPE_TIMER_BENCH_SINK_BYTES=65536 --env SCOPE_TIMER_BENCH_THREADS=4 --env SCOPE_TIMER_WALLTIME=0
+python3 scripts/benchmark_demo.py --binary ./build-hint-matrix/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_BENCH_SINK=ASYNC --env SCOPE_TIMER_BENCH_SINK_BYTES=65536 --env SCOPE_TIMER_BENCH_THREADS=4 --env SCOPE_TIMER_WALLTIME=0
 ```
 
 ### Hot-path timer, async sink
@@ -141,7 +141,7 @@ python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchm
 Low-overhead output-producing profile: hot-path timer format plus the async sink, measured under the threaded stress workload with a 64 KiB async handoff size.
 
 ```bash
-python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_BENCH_SINK=ASYNC --env SCOPE_TIMER_BENCH_SINK_BYTES=65536 --env SCOPE_TIMER_BENCH_THREADS=4 --env SCOPE_TIMER_BENCH_TIMER=HOTPATH --env SCOPE_TIMER_WALLTIME=0
+python3 scripts/benchmark_demo.py --binary ./build-hint-matrix/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_BENCH_SINK=ASYNC --env SCOPE_TIMER_BENCH_SINK_BYTES=65536 --env SCOPE_TIMER_BENCH_THREADS=4 --env SCOPE_TIMER_BENCH_TIMER=HOTPATH --env SCOPE_TIMER_WALLTIME=0
 ```
 
 ### Hot-path timer, null sink
@@ -149,5 +149,5 @@ python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchm
 Hot-path timer routed to the no-op sink so the benchmark shows the floor for ScopeTimer's own bookkeeping without output I/O.
 
 ```bash
-python3 scripts/benchmark_demo.py --binary ./build-review/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_BENCH_SINK=NULL --env SCOPE_TIMER_BENCH_TIMER=HOTPATH --env SCOPE_TIMER_WALLTIME=0
+python3 scripts/benchmark_demo.py --binary ./build-hint-matrix/benchmark-build/Benchmark --scenario hotpath-bench --iterations 5 --runs 8 --env SCOPE_TIMER_BENCH_SINK=NULL --env SCOPE_TIMER_BENCH_TIMER=HOTPATH --env SCOPE_TIMER_WALLTIME=0
 ```

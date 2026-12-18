@@ -687,7 +687,7 @@ namespace xyzzy::scopetimer {
         // Trivially destructible state remains readable after the handle is gone.
         static inline thread_local bool threadBufferTeardown_{false};
         static inline ThreadBufferState* threadLocalBuffer() noexcept {
-            if (threadBufferTeardown_) {
+            if (threadBufferTeardown_) [[unlikely]] {
                 return nullptr;
             }
             thread_local ThreadBufferHandle handle;
@@ -759,7 +759,8 @@ namespace xyzzy::scopetimer {
             }
         }
         static inline bool ensureThreadBufferCapacity(ThreadBufferState& state, std::size_t flushBytes) noexcept {
-            if (state.capacity >= flushBytes) {
+            // Most appends reuse capacity; allocation happens at setup or batch handoff.
+            if (state.capacity >= flushBytes) [[likely]] {
                 return true;
             }
 
@@ -771,7 +772,7 @@ namespace xyzzy::scopetimer {
             try {
                 if (state.capacity == 0U && bufferedSinkTargetModeStorage().load(std::memory_order_acquire) == BufferedSinkTargetMode::Async) {
                     auto replacement = acquireAsyncSinkBatch(flushBytes);
-                    if (!replacement) return false;
+                    if (!replacement) [[unlikely]] return false;
                     state.data = std::move(replacement->data);
                 } else {
                     state.data.resize(flushBytes);
@@ -1120,8 +1121,8 @@ namespace xyzzy::scopetimer {
         static inline void writeIovecsBestEffort(int fd, ::iovec* vectors, std::size_t count) noexcept {
             while (count != 0U) {
                 const auto written = ::writev(fd, vectors, static_cast<int>(count));
-                if (written < 0 && errno == EINTR) continue;
-                if (written <= 0) {
+                if (written < 0 && errno == EINTR) [[unlikely]] continue;
+                if (written <= 0) [[unlikely]] {
                     for (std::size_t i = 0; i < count; ++i) {
                         recordDroppedPayload(static_cast<const char*>(vectors[i].iov_base), vectors[i].iov_len);
                     }
@@ -1498,8 +1499,8 @@ namespace xyzzy::scopetimer {
 #else
                 const auto written = ::write(fd, data, len);
 #endif
-                if (written < 0 && errno == EINTR) continue;
-                if (written <= 0) {
+                if (written < 0 && errno == EINTR) [[unlikely]] continue;
+                if (written <= 0) [[unlikely]] {
                     recordDroppedPayload(data, len);
                     return;
                 }
@@ -2785,12 +2786,12 @@ inline void xyzzy::scopetimer::detail::SinkRuntime::threadBufferedSinkWrite(cons
     }
 
     auto* buffer = threadLocalBuffer();
-    if (buffer == nullptr) {
+    if (buffer == nullptr) [[unlikely]] {
         recordDroppedPayload(data, len);
         return;
     }
     const std::size_t flushBytes = threadBufferFlushBytes();
-    if (!ensureThreadBufferCapacity(*buffer, flushBytes)) {
+    if (!ensureThreadBufferCapacity(*buffer, flushBytes)) [[unlikely]] {
         recordDroppedPayload(data, len);
         return;
     }
@@ -2803,7 +2804,7 @@ inline void xyzzy::scopetimer::detail::SinkRuntime::threadBufferedSinkWrite(cons
 
     if (buffer->size + len > flushBytes) {
         flushThreadBuffer(*buffer);
-        if (!ensureThreadBufferCapacity(*buffer, flushBytes)) {
+        if (!ensureThreadBufferCapacity(*buffer, flushBytes)) [[unlikely]] {
             recordDroppedPayload(data, len);
             return;
         }
@@ -2832,7 +2833,7 @@ inline void xyzzy::scopetimer::detail::SinkRuntime::asyncSinkWrite(const char* d
     }
 
     auto batch = acquireAsyncSinkBatch(len);
-    if (!batch) {
+    if (!batch) [[unlikely]] {
         recordDroppedPayload(data, len);
         return;
     }
