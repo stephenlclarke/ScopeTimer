@@ -33,7 +33,7 @@ NOISE_TOLERANCE_PCT = 2.0
 SINK_BYTES_PLACEHOLDER = "{sink_bytes}"
 THREADS_PLACEHOLDER = "{threads}"
 ASYNC_SINK_BYTES = "65536"
-COMPARISON_FINGERPRINT_VERSION = 2
+COMPARISON_FINGERPRINT_VERSION = 3
 MAX_MATRIX_BENCHMARK_EXECUTIONS = 512
 DEFAULT_REPORT_CONFIG: dict[str, Any] = {
     "binary": "./build-review/benchmark-build/Benchmark",
@@ -107,7 +107,7 @@ PROFILE_DEFS: list[dict[str, Any]] = [
         "description": (
             "Multi-threaded run with the async sink so flush work moves to the "
             "background writer instead of the calling thread, using a 64 KiB "
-            "handoff size to reduce enqueue frequency."
+            "handoff size to reduce enqueue frequency. Producers wait when the queue is full."
         ),
         "env": {
             "SCOPE_TIMER_BENCH_SINK": "ASYNC",
@@ -122,7 +122,7 @@ PROFILE_DEFS: list[dict[str, Any]] = [
         "description": (
             "Low-overhead output-producing profile: hot-path timer format plus "
             "the async sink, measured under the threaded stress workload with a "
-            "64 KiB async handoff size."
+            "64 KiB async handoff size. Producers wait when the queue is full."
         ),
         "env": {
             "SCOPE_TIMER_BENCH_SINK": "ASYNC",
@@ -1049,7 +1049,7 @@ def render_report(
         "matrix, appends `benchmarks/demo_benchmark_history.json`, and refreshes",
         "this file with the latest snapshot.",
         "",
-        "Current runs measure elapsed time inside the executable using `steady_clock`, including sink setup and completed teardown. Subprocess startup and timeout polling are excluded. Timing method `steady-clock-v1` uses protocol 2 and fingerprint version 2; earlier measurements are retained in history but are not comparable.",
+        "Current runs measure elapsed time inside the executable using `steady_clock`, including sink setup and completed teardown. Subprocess startup and timeout polling are excluded. Fingerprint version 3 accounts for async backpressure: when the queue fills, producers wait for the writer. Queue waits count towards elapsed time. Earlier measurements remain in history with their original fingerprints.",
     ]
 
     if not entries:

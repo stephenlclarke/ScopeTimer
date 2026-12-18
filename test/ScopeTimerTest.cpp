@@ -31,6 +31,8 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <future>
+#include <latch>
 #include <optional>
 #include <thread>
 #include <vector>
@@ -86,6 +88,7 @@ public:
         test_temporary_and_array_labels();
         test_late_thread_local_logging();
         test_async_large_threshold_delivery();
+        test_async_backpressure_preserves_records();
         test_public_flush_and_drop_counts();
         test_async_transfers_buffer_ownership();
         test_default_sink_rejects_fifo();
@@ -476,6 +479,39 @@ private:
             expect(received == 33000U * record.size(), "large async thresholds deliver every byte");
             expect(ScopeTimer::droppedRecords() == before, "large threshold alone does not drop records");
         }
+    }
+
+    static void test_async_backpressure_preserves_records() {
+        std::latch writerEntered(1);
+        std::latch releaseWriter(1);
+        std::size_t received = 0U;
+        ScopeTimer::setLogSinkForTests([&](const char*, std::size_t len) {
+            if (received == 0U) {
+                writerEntered.count_down();
+                releaseWriter.wait();
+            }
+            received += len;
+        });
+        ScopeTimer::enableAsyncSinkWithBackpressure();
+        const auto before = ScopeTimer::droppedRecords();
+        ScopeTimer::asyncSinkWrite("a", 1U);
+        writerEntered.wait();
+
+        const auto budget = ScopeTimer::MaxAsyncSinkQueuedBytes;
+        std::vector<char> queued(budget, 'b');
+        ScopeTimer::enqueueAsyncSinkBatch({std::move(queued), budget});
+        auto producer = std::async(std::launch::async, [] {
+            ScopeTimer::asyncSinkWrite("c", 1U);
+        });
+        const auto status = producer.wait_for(50ms);
+        releaseWriter.count_down();
+        producer.get();
+        ScopeTimer::disableAsyncSink();
+        ScopeTimer::resetLogSink();
+
+        expect(status == std::future_status::timeout, "async producer waits when the queue is full");
+        expect(received == budget + 2U, "async producer delivers its record when queue space opens");
+        expect(ScopeTimer::droppedRecords() == before, "async backpressure avoids queue-capacity drops");
     }
 
     static void test_public_flush_and_drop_counts() {
