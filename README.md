@@ -69,6 +69,7 @@ Rewritten from scratch for C++20 and later.
 - **Hot-path friendly**: elapsed-unit selection is a **function pointer chosen
   once** from `SCOPE_TIMER_FORMAT`; per-use formatting uses fixed buffers and
   manual assembly rather than repeated environment parsing or `snprintf`.
+- **Selective branch hints**: C++20 `[[likely]]` favours reusing existing buffer capacity. `[[unlikely]]` marks allocation failures, I/O failures or interruptions, and access after thread-buffer teardown. Runtime enablement and sink selection remain unhinted because they depend on application configuration.
 - **Predictable output**: timestamped start/end + elapsed, suitable for
   grepping or ingestion.
 - **Safe by default**: thread-safe direct file appends, plus optional buffered
