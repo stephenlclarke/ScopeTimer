@@ -22,15 +22,15 @@ Current runs measure elapsed time inside the executable using `steady_clock`, in
 
 ## Current benchmark snapshot
 
-- Recorded at: `2026-12-18T18:20:01+00:00`
-- Commit: `ded4813`
-- Subject: fix(scopetimer): resolve Sonar and sink review findings
-- Branch: `review/worker-cleanup`
+- Recorded at: `2026-12-18T18:27:18+00:00`
+- Commit: `5484a89`
+- Subject: fix(examples): join workers on failure
+- Branch: `review/benchmark-error-path`
 - Dirty worktree: yes
 - Config: `binary=./build-review/benchmark-build/Benchmark`, `build_dir=./build-review/benchmark-build`, `scenario=hotpath-bench`, `iterations=5`, `runs=8`, `threads=4`, `sink_bytes=4096`, `cxx_flags=-O3`
 - Timing method: `steady-clock-v1`
 - Comparison fingerprint: `b5211fe1cd9d5a0ea396ae14be30248940be88c3d32db1aabee40ac23452cfec`
-- Comparison baseline: last benchmark checked in to `main`: `2026-12-18T18:15:06+00:00` on `f3799b2`
+- Comparison baseline: last benchmark checked in to `main`: `2026-12-18T18:20:01+00:00` on `ded4813`
 - Delta source: per-record overhead when available, otherwise mean overhead.
 
 ## Benchmark host
@@ -38,43 +38,43 @@ Current runs measure elapsed time inside the executable using `steady_clock`, in
 - System: `macOS-27.2.1-arm64-arm-64bit-Mach-O` (arm64), Python `3.15.3`.
 - CPU: `arm`, physical cores `None`, logical cores `18`.
 - Memory: `24.00 GiB` (25769803776 bytes).
-- Disk: `1.81 TiB` total, `835.42 GiB` free, `1022.72 GiB` used.
-- Disk details: filesystem=`/dev/disk3s1s1`, mount_point=`/`, capacity=`56%`.
+- Disk: `1.81 TiB` total, `843.05 GiB` free, `1015.09 GiB` used.
+- Disk details: filesystem=`/dev/disk3s1s1`, mount_point=`/`, capacity=`55%`.
 
 ## Benchmark toolchain
 
 - Compiler: `Apple clang version 21.0.0 (clang-2100.5.3.3)`.
 - Compiler path: `/usr/bin/c++`.
-- Benchmark binary SHA-256: `8da134694df56c1b01d67658b334ab69de3e162236ab79c6a4bd3f6d5e8edc54`.
+- Benchmark binary SHA-256: `e29739fbbad2a92fdabbcbc8b7915eba520dcfb67d66b6bdc9759bde92f5c280`.
 
 ## Current speed breakdown
 
-- Fastest single-thread measured configuration: Hot-path timer, null sink at `0.010us/record` (`10.421ns/record`).
+- Fastest single-thread measured configuration: Hot-path timer, null sink at `0.027us/record` (`26.573ns/record`).
 - Fastest single-thread configuration settings: `SCOPE_TIMER_BENCH_SINK=NULL`, `SCOPE_TIMER_BENCH_TIMER=HOTPATH`, `SCOPE_TIMER_WALLTIME=0`.
 
 | Configuration | Measurement | Cost per record | Nanoseconds per record | Mean overhead | Enabled mean | Key settings |
 | --- | --- | --- | --- | --- | --- | --- |
-| Standard timer, default sink | Single-thread estimate | `1.689us` | `1689.495ns` | `0.129765s` | `0.136263s` | default |
-| Standard timer, wall time disabled | Single-thread estimate | `1.529us` | `1528.738ns` | `0.117418s` | `0.123904s` | `SCOPE_TIMER_WALLTIME=0` |
-| Standard timer, null sink | Single-thread estimate | `0.031us` | `31.330ns` | `0.002406s` | `0.008885s` | `SCOPE_TIMER_BENCH_SINK=NULL`, `SCOPE_TIMER_WALLTIME=0` |
-| Standard timer, buffered sink | Single-thread estimate | `0.044us` | `44.085ns` | `0.003386s` | `0.009896s` | `SCOPE_TIMER_BENCH_SINK=BUFFERED`, `SCOPE_TIMER_WALLTIME=0` |
-| Standard timer, buffered sink (threaded stress) | Aggregate throughput cost | `0.248us` | `248.221ns` | `0.076255s` | `0.083134s` | `SCOPE_TIMER_BENCH_SINK=BUFFERED`, `SCOPE_TIMER_BENCH_SINK_BYTES=4096`, `SCOPE_TIMER_BENCH_THREADS=4`, `SCOPE_TIMER_WALLTIME=0` |
-| Standard timer, async sink | Aggregate throughput cost | `0.010us` | `9.891ns` | `0.003039s` | `0.009875s` | `SCOPE_TIMER_BENCH_SINK=ASYNC`, `SCOPE_TIMER_BENCH_SINK_BYTES=65536`, `SCOPE_TIMER_BENCH_THREADS=4`, `SCOPE_TIMER_WALLTIME=0` |
-| Hot-path timer, async sink | Aggregate throughput cost | `0.003us` | `3.021ns` | `0.000928s` | `0.007735s` | `SCOPE_TIMER_BENCH_SINK=ASYNC`, `SCOPE_TIMER_BENCH_SINK_BYTES=65536`, `SCOPE_TIMER_BENCH_THREADS=4`, `SCOPE_TIMER_BENCH_TIMER=HOTPATH`, `SCOPE_TIMER_WALLTIME=0` |
-| Hot-path timer, null sink | Single-thread estimate | `0.010us` | `10.421ns` | `0.000800s` | `0.007221s` | `SCOPE_TIMER_BENCH_SINK=NULL`, `SCOPE_TIMER_BENCH_TIMER=HOTPATH`, `SCOPE_TIMER_WALLTIME=0` |
+| Standard timer, default sink | Single-thread estimate | `1.492us` | `1491.950ns` | `0.114592s` | `0.120768s` | default |
+| Standard timer, wall time disabled | Single-thread estimate | `1.424us` | `1423.781ns` | `0.109356s` | `0.115488s` | `SCOPE_TIMER_WALLTIME=0` |
+| Standard timer, null sink | Single-thread estimate | `0.031us` | `30.831ns` | `0.002368s` | `0.008469s` | `SCOPE_TIMER_BENCH_SINK=NULL`, `SCOPE_TIMER_WALLTIME=0` |
+| Standard timer, buffered sink | Single-thread estimate | `0.045us` | `44.742ns` | `0.003436s` | `0.009540s` | `SCOPE_TIMER_BENCH_SINK=BUFFERED`, `SCOPE_TIMER_WALLTIME=0` |
+| Standard timer, buffered sink (threaded stress) | Aggregate throughput cost | `0.250us` | `250.442ns` | `0.076938s` | `0.083754s` | `SCOPE_TIMER_BENCH_SINK=BUFFERED`, `SCOPE_TIMER_BENCH_SINK_BYTES=4096`, `SCOPE_TIMER_BENCH_THREADS=4`, `SCOPE_TIMER_WALLTIME=0` |
+| Standard timer, async sink | Aggregate throughput cost | `0.010us` | `10.293ns` | `0.003162s` | `0.010071s` | `SCOPE_TIMER_BENCH_SINK=ASYNC`, `SCOPE_TIMER_BENCH_SINK_BYTES=65536`, `SCOPE_TIMER_BENCH_THREADS=4`, `SCOPE_TIMER_WALLTIME=0` |
+| Hot-path timer, async sink | Aggregate throughput cost | `0.008us` | `7.615ns` | `0.002339s` | `0.009151s` | `SCOPE_TIMER_BENCH_SINK=ASYNC`, `SCOPE_TIMER_BENCH_SINK_BYTES=65536`, `SCOPE_TIMER_BENCH_THREADS=4`, `SCOPE_TIMER_BENCH_TIMER=HOTPATH`, `SCOPE_TIMER_WALLTIME=0` |
+| Hot-path timer, null sink | Single-thread estimate | `0.027us` | `26.573ns` | `0.002041s` | `0.008294s` | `SCOPE_TIMER_BENCH_SINK=NULL`, `SCOPE_TIMER_BENCH_TIMER=HOTPATH`, `SCOPE_TIMER_WALLTIME=0` |
 
 ## Profile results
 
 | Profile | Measurement | Cost per record | Mean overhead | Enabled mean | Log lines | Delta vs main baseline | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Standard timer, default sink | Single-thread estimate | `1.689us` | `0.129765s` (1997.444%) | `0.136263s` | `76807` | +0.134us (+8.6%) | slower |
-| Standard timer, wall time disabled | Single-thread estimate | `1.529us` | `0.117418s` (1810.344%) | `0.123904s` | `76807` | +0.047us (+3.2%) | slower |
-| Standard timer, null sink | Single-thread estimate | `0.031us` | `0.002406s` (37.141%) | `0.008885s` | `0` | -0.001us (-2.1%) | faster |
-| Standard timer, buffered sink | Single-thread estimate | `0.044us` | `0.003386s` (52.012%) | `0.009896s` | `76807` | -0.005us (-9.4%) | faster |
-| Standard timer, buffered sink (threaded stress) | Aggregate throughput cost | `0.248us` | `0.076255s` (1108.800%) | `0.083134s` | `307207` | -0.001us (-0.5%) | unchanged |
-| Standard timer, async sink | Aggregate throughput cost | `0.010us` | `0.003039s` (44.467%) | `0.009875s` | `307207` | -0.001us (-5.0%) | faster |
-| Hot-path timer, async sink | Aggregate throughput cost | `0.003us` | `0.000928s` (13.633%) | `0.007735s` | `307207` | -0.001us (-29.8%) | faster |
-| Hot-path timer, null sink | Single-thread estimate | `0.010us` | `0.000800s` (12.490%) | `0.007221s` | `0` | -0.003us (-21.6%) | faster |
+| Standard timer, default sink | Single-thread estimate | `1.492us` | `0.114592s` (1856.599%) | `0.120768s` | `76807` | -0.198us (-11.7%) | faster |
+| Standard timer, wall time disabled | Single-thread estimate | `1.424us` | `0.109356s` (1783.699%) | `0.115488s` | `76807` | -0.105us (-6.9%) | faster |
+| Standard timer, null sink | Single-thread estimate | `0.031us` | `0.002368s` (38.824%) | `0.008469s` | `0` | -0.000us (-1.6%) | unchanged |
+| Standard timer, buffered sink | Single-thread estimate | `0.045us` | `0.003436s` (56.317%) | `0.009540s` | `76807` | +0.001us (+1.5%) | unchanged |
+| Standard timer, buffered sink (threaded stress) | Aggregate throughput cost | `0.250us` | `0.076938s` (1129.213%) | `0.083754s` | `307207` | +0.002us (+0.9%) | unchanged |
+| Standard timer, async sink | Aggregate throughput cost | `0.010us` | `0.003162s` (45.783%) | `0.010071s` | `307207` | +0.000us (+4.1%) | slower |
+| Hot-path timer, async sink | Aggregate throughput cost | `0.008us` | `0.002339s` (34.344%) | `0.009151s` | `307207` | +0.005us (+152.1%) | slower |
+| Hot-path timer, null sink | Single-thread estimate | `0.027us` | `0.002041s` (32.635%) | `0.008294s` | `0` | +0.016us (+155.0%) | slower |
 
 Full historical results remain in
 `benchmarks/demo_benchmark_history.json`.
