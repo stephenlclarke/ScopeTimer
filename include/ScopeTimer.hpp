@@ -1125,7 +1125,9 @@ namespace xyzzy::scopetimer {
                     return state.queuedBytes <= MaxAsyncSinkQueuedBytes - len;
                 };
                 if (!hasSpace() && state.waitForSpace && !isAsyncSinkWorkerThread()) {
-                    state.spaceAvailable.wait(lock, [&] { return state.stop || !state.running || hasSpace(); });
+                    state.spaceAvailable.wait(lock, [&state, &hasSpace] {
+                        return state.stop || !state.running || hasSpace();
+                    });
                 }
                 if (!state.running || state.stop || !hasSpace()) {
                     recordDroppedPayload(batch.data.data(), len);
