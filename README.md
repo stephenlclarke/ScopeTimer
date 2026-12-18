@@ -287,6 +287,8 @@ tail-latency of the final write.
 
 Async thresholds are capped at 16 MiB, matching the pending queue budget; thread-buffered thresholds remain capped at 64 MiB. Zero selects the 16 KiB default. If the queue is full or allocation fails, logging remains best-effort and drops records instead of blocking producers. Buffers, the worker's active batch, and recycled storage are separate from the pending queue budget.
 
+For workloads that need to retain records during bursts, call `ScopeTimer::enableAsyncSinkWithBackpressure(flushBytes)`. Producers wait for space in the same bounded queue. The writer and any custom sink must be able to make progress independently of waiting producers. Allocation and I/O failures can still drop records. Disable or reconfigure this mode after producers have quiesced.
+
 ### Flushing and delivery diagnostics ###
 
 After profiled workers have quiesced, call `ScopeTimer::flush()` to publish all thread buffers, wait for queued async writes, and invoke the custom sink flush hook without disabling the mode. This does not force file data to durable storage. There is no periodic flush thread, so sparse buffered records remain pending until a threshold, explicit flush, thread exit, or teardown.

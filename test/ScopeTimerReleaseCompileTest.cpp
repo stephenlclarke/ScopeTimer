@@ -39,6 +39,7 @@ int main() {
     ScopeTimer::enableThreadBufferedSink(1024U);
     ScopeTimer::disableThreadBufferedSink();
     ScopeTimer::enableAsyncSink(1024U);
+    ScopeTimer::enableAsyncSinkWithBackpressure(1024U);
     ScopeTimer::disableAsyncSink();
     ScopeTimer::resetLogSink();
     ScopeTimer::flush();

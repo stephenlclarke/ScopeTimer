@@ -456,26 +456,13 @@ namespace xyzzy::scopetimer {
         }
 
         static inline void enableAsyncSink(std::size_t flushBytes = DefaultSinkFlushBytes) noexcept {
-            if (!canEmit()) {
-                return;
-            }
-            flushBytes = std::min(normalizeSinkFlushBytes(flushBytes), MaxAsyncSinkQueuedBytes);
-            std::lock_guard sinkStateLock(sinkConfigMutex());
-            registerProcessCleanup();
-            flushAllThreadBuffers();
-            asyncSinkFlush();
-            shutdownAsyncSink();
-            {
-                std::lock_guard outputLock(outMutex());
-                closeLogFd();
-                threadBufferFlushBytesStorage().store(flushBytes);
-                activeSinkStorage().store(ActiveSink::ThreadBuffered, std::memory_order_release);
-                bufferedSinkTargetModeStorage().store(BufferedSinkTargetMode::Async, std::memory_order_release);
-                asyncSinkTargetModeStorage().store(hasCustomSink() ? AsyncSinkTargetMode::Custom
-                                                                   : AsyncSinkTargetMode::Default,
-                                                   std::memory_order_release);
-            }
-            ensureAsyncSinkRunning();
+            configureAsyncSink(flushBytes, false);
+        }
+
+        // Wait for queue space when producers outrun the writer. Use this
+        // only with a sink that can make progress independently of producers.
+        static inline void enableAsyncSinkWithBackpressure(std::size_t flushBytes = DefaultSinkFlushBytes) noexcept {
+            configureAsyncSink(flushBytes, true);
         }
 
         static inline void disableAsyncSink() noexcept {
@@ -488,6 +475,35 @@ namespace xyzzy::scopetimer {
 
         static inline void resetLogSink() {
             setCustomLogSink(nullptr);
+        }
+
+    private:
+        static inline void configureAsyncSink(std::size_t flushBytes, bool waitForSpace) noexcept {
+            if (!canEmit()) {
+                return;
+            }
+            flushBytes = std::min(normalizeSinkFlushBytes(flushBytes), MaxAsyncSinkQueuedBytes);
+            std::lock_guard sinkStateLock(sinkConfigMutex());
+            registerProcessCleanup();
+            flushAllThreadBuffers();
+            asyncSinkFlush();
+            shutdownAsyncSink();
+            {
+                auto& state = asyncSinkState();
+                std::lock_guard lock(state.mutex);
+                state.waitForSpace = waitForSpace;
+            }
+            {
+                std::lock_guard outputLock(outMutex());
+                closeLogFd();
+                threadBufferFlushBytesStorage().store(flushBytes);
+                activeSinkStorage().store(ActiveSink::ThreadBuffered, std::memory_order_release);
+                bufferedSinkTargetModeStorage().store(BufferedSinkTargetMode::Async, std::memory_order_release);
+                asyncSinkTargetModeStorage().store(hasCustomSink() ? AsyncSinkTargetMode::Custom
+                                                                   : AsyncSinkTargetMode::Default,
+                                                   std::memory_order_release);
+            }
+            ensureAsyncSinkRunning();
         }
 
     protected:
@@ -1048,6 +1064,7 @@ namespace xyzzy::scopetimer {
             std::mutex mutex;
             std::condition_variable ready;
             std::condition_variable drained;
+            std::condition_variable spaceAvailable;
             std::vector<AsyncSinkBatch> queue;
             std::vector<AsyncSinkBatch> recycled;
             std::thread worker;
@@ -1055,6 +1072,7 @@ namespace xyzzy::scopetimer {
             std::size_t recycledBytes{0U};
             bool running{false};
             bool stop{false};
+            bool waitForSpace{false};
             bool writing{false};
             bool restartAfterSelfShutdown{false};
         };
@@ -1095,11 +1113,23 @@ namespace xyzzy::scopetimer {
         }
         static inline void enqueueAsyncSinkBatch(AsyncSinkBatch batch) noexcept {
             const auto len = batch.size;
+            if (len > MaxAsyncSinkQueuedBytes) {
+                recordDroppedPayload(batch.data.data(), len);
+                return;
+            }
             auto& state = asyncSinkState();
             bool notifyWorker = false;
             {
-                std::lock_guard lock(state.mutex);
-                if (!state.running || len > MaxAsyncSinkQueuedBytes || state.queuedBytes > MaxAsyncSinkQueuedBytes - len) {
+                std::unique_lock lock(state.mutex);
+                const auto hasSpace = [&state, len] {
+                    return state.queuedBytes <= MaxAsyncSinkQueuedBytes - len;
+                };
+                if (!hasSpace() && state.waitForSpace && !isAsyncSinkWorkerThread()) {
+                    state.spaceAvailable.wait(lock, [&state, &hasSpace] {
+                        return state.stop || !state.running || hasSpace();
+                    });
+                }
+                if (!state.running || state.stop || !hasSpace()) {
                     recordDroppedPayload(batch.data.data(), len);
                     return;
                 }
@@ -1208,6 +1238,9 @@ namespace xyzzy::scopetimer {
                     pending.swap(workerState.queue);
                     workerState.queuedBytes = 0U;
                     workerState.writing = true;
+                    if (workerState.waitForSpace) {
+                        workerState.spaceAvailable.notify_all();
+                    }
                 }
 
                 switch (asyncSinkTargetModeStorage().load(std::memory_order_acquire)) {
@@ -1296,6 +1329,7 @@ namespace xyzzy::scopetimer {
                 return;
             }
             state.stop = true;
+            state.spaceAvailable.notify_all();
             if (isAsyncSinkWorkerThread()) {
                 state.restartAfterSelfShutdown = true;
                 if (state.worker.joinable()) {
@@ -2689,6 +2723,7 @@ namespace xyzzy::scopetimer {
         static inline void enableThreadBufferedSink(std::size_t = DefaultSinkFlushBytes) noexcept {}
         static inline void disableThreadBufferedSink() noexcept {}
         static inline void enableAsyncSink(std::size_t = DefaultSinkFlushBytes) noexcept {}
+        static inline void enableAsyncSinkWithBackpressure(std::size_t = DefaultSinkFlushBytes) noexcept {}
         static inline void disableAsyncSink() noexcept {}
         static inline void setLogSink(LogSink&) {}
         static inline void resetLogSink() {}

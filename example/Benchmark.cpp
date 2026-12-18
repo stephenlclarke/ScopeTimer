@@ -174,7 +174,7 @@ public:
                 buffered_ = true;
                 break;
             case BenchSinkMode::Async:
-                SCOPE_TIMER_ENABLE_ASYNC_SINK(runtimeOptions.sinkBytes);
+                ::xyzzy::scopetimer::ScopeTimer::enableAsyncSinkWithBackpressure(runtimeOptions.sinkBytes);
                 async_ = true;
                 break;
             case BenchSinkMode::Null:
@@ -273,6 +273,7 @@ static void printUsage() {
                  "SCOPE_TIMER_BENCH_SINK_BYTES=<1.." << options::MaxBenchmarkSinkBytes << ">,\n"
                  "SCOPE_TIMER_BENCH_THREADS=<1.." << options::MaxBenchmarkThreads << ">,\n"
                  "and SCOPE_TIMER_BENCH_TIMER=DEFAULT|HOTPATH.\n"
+                 "The ASYNC profile waits for queue space when the writer falls behind.\n"
                  "Harness probe: --instrumentation-status\n";
 }
 
