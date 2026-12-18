@@ -17716,6 +17716,1193 @@
           }
         }
       ]
+    },
+    {
+      "recorded_at_utc": "2026-12-18T18:27:18+00:00",
+      "git": {
+        "branch": "review/benchmark-error-path",
+        "commit": "5484a8950b917966649d1654968a4a14cd21c022",
+        "short_commit": "5484a89",
+        "subject": "fix(examples): join workers on failure",
+        "message": "fix(examples): join workers on failure",
+        "dirty": true
+      },
+      "comparison_reference": {
+        "kind": "last_checked_in_main",
+        "resolved_ref": "origin/main",
+        "recorded_at_utc": "2026-12-18T18:20:01+00:00",
+        "commit": "ded4813857fbc31ca0c30763752961c4b935cf12",
+        "short_commit": "ded4813",
+        "branch": "review/worker-cleanup",
+        "comparison_fingerprint": "b5211fe1cd9d5a0ea396ae14be30248940be88c3d32db1aabee40ac23452cfec"
+      },
+      "machine": {
+        "system": {
+          "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+          "system": "Darwin",
+          "release": "27.2.0",
+          "version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:58 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6050",
+          "machine": "arm64",
+          "python": "3.15.3"
+        },
+        "cpu": {
+          "brand": "arm",
+          "physical_cores": null,
+          "logical_cores": 18,
+          "architecture": "arm64"
+        },
+        "memory": {
+          "total_bytes": 25769803776,
+          "total": "24.00 GiB"
+        },
+        "disk": {
+          "path": "/private/tmp/scopetimer-review.tyh5CW",
+          "total_bytes": 1995165736960,
+          "used_bytes": 1089949736960,
+          "free_bytes": 905216000000,
+          "total": "1.81 TiB",
+          "used": "1015.09 GiB",
+          "free": "843.05 GiB",
+          "filesystem": "/dev/disk3s1s1",
+          "blocks_1024": 1948404040,
+          "used_1024": 1064404040,
+          "available_1024": 884000000,
+          "capacity": "55%",
+          "mount_point": "/"
+        }
+      },
+      "toolchain": {
+        "build_dir": "./build-review/benchmark-build",
+        "cache_found": true,
+        "compiler_path": "/usr/bin/c++",
+        "compiler_name": "c++",
+        "compiler_version_output": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+        "configured_cxx_flags": "-O3",
+        "cmake": {
+          "CMAKE_BUILD_TYPE": "",
+          "CMAKE_CXX_COMPILER_ID": null,
+          "CMAKE_CXX_COMPILER_VERSION": null,
+          "CMAKE_CXX_FLAGS": "-O3",
+          "CMAKE_CXX_FLAGS_DEBUG": "-g",
+          "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+          "CMAKE_GENERATOR": "Unix Makefiles",
+          "CMAKE_SYSTEM_NAME": null,
+          "CMAKE_SYSTEM_PROCESSOR": null
+        },
+        "binary_sha256": "e29739fbbad2a92fdabbcbc8b7915eba520dcfb67d66b6bdc9759bde92f5c280"
+      },
+      "benchmark_config": {
+        "binary": "./build-review/benchmark-build/Benchmark",
+        "build_dir": "./build-review/benchmark-build",
+        "scenario": "hotpath-bench",
+        "iterations": 5,
+        "runs": 8,
+        "threads": 4,
+        "sink_bytes": 4096,
+        "cxx_flags": "-O3",
+        "timing_method": "steady-clock-v1"
+      },
+      "comparison_fingerprint": {
+        "version": 2,
+        "sha256": "b5211fe1cd9d5a0ea396ae14be30248940be88c3d32db1aabee40ac23452cfec",
+        "complete": true,
+        "missing_fields": [],
+        "context": {
+          "fingerprint_version": 2,
+          "timing_method": "steady-clock-v1",
+          "benchmark": {
+            "scenario": "hotpath-bench",
+            "iterations": 5,
+            "runs": 8,
+            "threads": 4,
+            "sink_bytes": 4096,
+            "cxx_flags": "-O3",
+            "profiles": [
+              {
+                "name": "standard_default",
+                "env": {}
+              },
+              {
+                "name": "standard_walltime_off",
+                "env": {
+                  "SCOPE_TIMER_WALLTIME": "0"
+                }
+              },
+              {
+                "name": "standard_null_sink",
+                "env": {
+                  "SCOPE_TIMER_BENCH_SINK": "NULL",
+                  "SCOPE_TIMER_WALLTIME": "0"
+                }
+              },
+              {
+                "name": "buffered_single_thread",
+                "env": {
+                  "SCOPE_TIMER_BENCH_SINK": "BUFFERED",
+                  "SCOPE_TIMER_WALLTIME": "0"
+                }
+              },
+              {
+                "name": "buffered_threaded",
+                "env": {
+                  "SCOPE_TIMER_BENCH_SINK": "BUFFERED",
+                  "SCOPE_TIMER_BENCH_SINK_BYTES": "4096",
+                  "SCOPE_TIMER_BENCH_THREADS": "4",
+                  "SCOPE_TIMER_WALLTIME": "0"
+                }
+              },
+              {
+                "name": "async_threaded",
+                "env": {
+                  "SCOPE_TIMER_BENCH_SINK": "ASYNC",
+                  "SCOPE_TIMER_BENCH_SINK_BYTES": "65536",
+                  "SCOPE_TIMER_BENCH_THREADS": "4",
+                  "SCOPE_TIMER_WALLTIME": "0"
+                }
+              },
+              {
+                "name": "hotpath_async_threaded",
+                "env": {
+                  "SCOPE_TIMER_BENCH_SINK": "ASYNC",
+                  "SCOPE_TIMER_BENCH_SINK_BYTES": "65536",
+                  "SCOPE_TIMER_BENCH_THREADS": "4",
+                  "SCOPE_TIMER_BENCH_TIMER": "HOTPATH",
+                  "SCOPE_TIMER_WALLTIME": "0"
+                }
+              },
+              {
+                "name": "hotpath_null_sink",
+                "env": {
+                  "SCOPE_TIMER_BENCH_SINK": "NULL",
+                  "SCOPE_TIMER_BENCH_TIMER": "HOTPATH",
+                  "SCOPE_TIMER_WALLTIME": "0"
+                }
+              }
+            ]
+          },
+          "machine": {
+            "system": "Darwin",
+            "release": "27.2.0",
+            "machine": "arm64",
+            "cpu_brand": "arm",
+            "physical_cores": null,
+            "logical_cores": 18,
+            "memory_bytes": 25769803776
+          },
+          "toolchain": {
+            "compiler_name": "c++",
+            "compiler_version_output": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+            "configured_cxx_flags": "-O3",
+            "cmake_build_type": "",
+            "cmake_compiler_id": null,
+            "cmake_compiler_version": null,
+            "cmake_cxx_flags": "-O3",
+            "cmake_cxx_flags_debug": "-g",
+            "cmake_cxx_flags_release": "-O3 -DNDEBUG",
+            "cmake_generator": "Unix Makefiles",
+            "cmake_system_name": null,
+            "cmake_system_processor": null
+          }
+        }
+      },
+      "speed_summary": {
+        "fastest_single_thread_profile": {
+          "name": "hotpath_null_sink",
+          "label": "Hot-path timer, null sink",
+          "env": {
+            "SCOPE_TIMER_BENCH_SINK": "NULL",
+            "SCOPE_TIMER_BENCH_TIMER": "HOTPATH",
+            "SCOPE_TIMER_WALLTIME": "0"
+          },
+          "approx_per_record_us": 0.026572558490762555,
+          "approx_per_record_ns": 26.572558490762557,
+          "delta_mean_s": 0.0020409584999999996,
+          "enabled_mean_s": 0.008293698,
+          "enabled_log_lines": 0,
+          "thread_count": 1,
+          "per_record_measurement": "single_thread_cost_estimate"
+        },
+        "profiles": [
+          {
+            "name": "standard_default",
+            "label": "Standard timer, default sink",
+            "env": {},
+            "approx_per_record_us": 1.4919504634994205,
+            "approx_per_record_ns": 1491.9504634994205,
+            "delta_mean_s": 0.11459223924999999,
+            "enabled_mean_s": 0.120768171625,
+            "enabled_log_lines": 76807,
+            "thread_count": 1,
+            "per_record_measurement": "single_thread_cost_estimate"
+          },
+          {
+            "name": "standard_walltime_off",
+            "label": "Standard timer, wall time disabled",
+            "env": {
+              "SCOPE_TIMER_WALLTIME": "0"
+            },
+            "approx_per_record_us": 1.4237814961526944,
+            "approx_per_record_ns": 1423.7814961526944,
+            "delta_mean_s": 0.109356385375,
+            "enabled_mean_s": 0.1154882655,
+            "enabled_log_lines": 76807,
+            "thread_count": 1,
+            "per_record_measurement": "single_thread_cost_estimate"
+          },
+          {
+            "name": "standard_null_sink",
+            "label": "Standard timer, null sink",
+            "env": {
+              "SCOPE_TIMER_BENCH_SINK": "NULL",
+              "SCOPE_TIMER_WALLTIME": "0"
+            },
+            "approx_per_record_us": 0.03083093012355645,
+            "approx_per_record_ns": 30.83093012355645,
+            "delta_mean_s": 0.00236803125,
+            "enabled_mean_s": 0.008468651,
+            "enabled_log_lines": 0,
+            "thread_count": 1,
+            "per_record_measurement": "single_thread_cost_estimate"
+          },
+          {
+            "name": "buffered_single_thread",
+            "label": "Standard timer, buffered sink",
+            "env": {
+              "SCOPE_TIMER_BENCH_SINK": "BUFFERED",
+              "SCOPE_TIMER_WALLTIME": "0"
+            },
+            "approx_per_record_us": 0.04474194734854896,
+            "approx_per_record_ns": 44.741947348548955,
+            "delta_mean_s": 0.00343649475,
+            "enabled_mean_s": 0.009539656125,
+            "enabled_log_lines": 76807,
+            "thread_count": 1,
+            "per_record_measurement": "single_thread_cost_estimate"
+          },
+          {
+            "name": "buffered_threaded",
+            "label": "Standard timer, buffered sink (threaded stress)",
+            "env": {
+              "SCOPE_TIMER_BENCH_SINK": "BUFFERED",
+              "SCOPE_TIMER_BENCH_SINK_BYTES": "4096",
+              "SCOPE_TIMER_BENCH_THREADS": "4",
+              "SCOPE_TIMER_WALLTIME": "0"
+            },
+            "approx_per_record_us": 0.2504422754852591,
+            "approx_per_record_ns": 250.4422754852591,
+            "delta_mean_s": 0.076937620125,
+            "enabled_mean_s": 0.08375373462499999,
+            "enabled_log_lines": 307207,
+            "thread_count": 4,
+            "per_record_measurement": "aggregate_throughput_cost"
+          },
+          {
+            "name": "async_threaded",
+            "label": "Standard timer, async sink",
+            "env": {
+              "SCOPE_TIMER_BENCH_SINK": "ASYNC",
+              "SCOPE_TIMER_BENCH_SINK_BYTES": "65536",
+              "SCOPE_TIMER_BENCH_THREADS": "4",
+              "SCOPE_TIMER_WALLTIME": "0"
+            },
+            "approx_per_record_us": 0.01029334495958751,
+            "approx_per_record_ns": 10.29334495958751,
+            "delta_mean_s": 0.003162187625,
+            "enabled_mean_s": 0.010070677125,
+            "enabled_log_lines": 307207,
+            "thread_count": 4,
+            "per_record_measurement": "aggregate_throughput_cost"
+          },
+          {
+            "name": "hotpath_async_threaded",
+            "label": "Hot-path timer, async sink",
+            "env": {
+              "SCOPE_TIMER_BENCH_SINK": "ASYNC",
+              "SCOPE_TIMER_BENCH_SINK_BYTES": "65536",
+              "SCOPE_TIMER_BENCH_THREADS": "4",
+              "SCOPE_TIMER_BENCH_TIMER": "HOTPATH",
+              "SCOPE_TIMER_WALLTIME": "0"
+            },
+            "approx_per_record_us": 0.00761498029016266,
+            "approx_per_record_ns": 7.61498029016266,
+            "delta_mean_s": 0.00233937525,
+            "enabled_mean_s": 0.009151135625000001,
+            "enabled_log_lines": 307207,
+            "thread_count": 4,
+            "per_record_measurement": "aggregate_throughput_cost"
+          },
+          {
+            "name": "hotpath_null_sink",
+            "label": "Hot-path timer, null sink",
+            "env": {
+              "SCOPE_TIMER_BENCH_SINK": "NULL",
+              "SCOPE_TIMER_BENCH_TIMER": "HOTPATH",
+              "SCOPE_TIMER_WALLTIME": "0"
+            },
+            "approx_per_record_us": 0.026572558490762555,
+            "approx_per_record_ns": 26.572558490762557,
+            "delta_mean_s": 0.0020409584999999996,
+            "enabled_mean_s": 0.008293698,
+            "enabled_log_lines": 0,
+            "thread_count": 1,
+            "per_record_measurement": "single_thread_cost_estimate"
+          }
+        ]
+      },
+      "results": [
+        {
+          "name": "standard_default",
+          "label": "Standard timer, default sink",
+          "env": {},
+          "binary": "./build-review/benchmark-build/Benchmark",
+          "scenario": "hotpath-bench",
+          "iterations": 5,
+          "runs": 8,
+          "instrumentation_probe": {
+            "protocol": 2,
+            "identity": "ScopeTimerBenchmark",
+            "instrumentation": "enabled"
+          },
+          "timing_method": "steady-clock-v1",
+          "pair_orders": [
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ]
+          ],
+          "run_sequence": [
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled"
+          ],
+          "disabled_mean_s": 0.006175932375,
+          "disabled_median_s": 0.006120499999999999,
+          "enabled_mean_s": 0.120768171625,
+          "enabled_median_s": 0.1208286875,
+          "delta_mean_s": 0.11459223924999999,
+          "delta_median_s": 0.114553917,
+          "overhead_mean_pct": 1856.5985568135634,
+          "overhead_median_pct": 1869.7058033334586,
+          "disabled_min_s": 0.006040709,
+          "disabled_max_s": 0.006557708,
+          "enabled_min_s": 0.119796666,
+          "enabled_max_s": 0.122141667,
+          "enabled_log_lines": 76807,
+          "enabled_log_bytes": 14540050,
+          "expected_enabled_records": 76807,
+          "per_record_denominator": 76807,
+          "profile_emits_output": true,
+          "disabled_log_exists": false,
+          "thread_count": 1,
+          "per_record_measurement": "single_thread_cost_estimate",
+          "throughput_cost_per_record_us": 1.4919504634994205,
+          "comparison_to_main_baseline": {
+            "indicator": "faster",
+            "status": "faster",
+            "metric": "throughput_cost_per_record_us",
+            "unit": "us/record throughput cost",
+            "previous_value": 1.689494985808585,
+            "current_value": 1.4919504634994205,
+            "delta_value": -0.19754452230916453,
+            "delta_pct": -11.692519005294388,
+            "summary": "faster vs ded4813 (1.689 -> 1.492 us/record throughput cost, -11.7%)",
+            "previous_recorded_at_utc": "2026-12-18T18:20:01+00:00",
+            "previous_commit": "ded4813857fbc31ca0c30763752961c4b935cf12",
+            "previous_short_commit": "ded4813",
+            "tolerance_pct": 2.0
+          }
+        },
+        {
+          "name": "standard_walltime_off",
+          "label": "Standard timer, wall time disabled",
+          "env": {
+            "SCOPE_TIMER_WALLTIME": "0"
+          },
+          "binary": "./build-review/benchmark-build/Benchmark",
+          "scenario": "hotpath-bench",
+          "iterations": 5,
+          "runs": 8,
+          "instrumentation_probe": {
+            "protocol": 2,
+            "identity": "ScopeTimerBenchmark",
+            "instrumentation": "enabled"
+          },
+          "timing_method": "steady-clock-v1",
+          "pair_orders": [
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ]
+          ],
+          "run_sequence": [
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled"
+          ],
+          "disabled_mean_s": 0.006131880125,
+          "disabled_median_s": 0.006127479,
+          "enabled_mean_s": 0.1154882655,
+          "enabled_median_s": 0.1154127915,
+          "delta_mean_s": 0.109356385375,
+          "delta_median_s": 0.1092404585,
+          "overhead_mean_pct": 1783.6994996180322,
+          "overhead_median_pct": 1788.5895532203108,
+          "disabled_min_s": 0.0060365,
+          "disabled_max_s": 0.006252166,
+          "enabled_min_s": 0.114131166,
+          "enabled_max_s": 0.117320875,
+          "enabled_log_lines": 76807,
+          "enabled_log_bytes": 9756429,
+          "expected_enabled_records": 76807,
+          "per_record_denominator": 76807,
+          "profile_emits_output": true,
+          "disabled_log_exists": false,
+          "thread_count": 1,
+          "per_record_measurement": "single_thread_cost_estimate",
+          "throughput_cost_per_record_us": 1.4237814961526944,
+          "comparison_to_main_baseline": {
+            "indicator": "faster",
+            "status": "faster",
+            "metric": "throughput_cost_per_record_us",
+            "unit": "us/record throughput cost",
+            "previous_value": 1.5287379551993958,
+            "current_value": 1.4237814961526944,
+            "delta_value": -0.10495645904670137,
+            "delta_pct": -6.865562452330931,
+            "summary": "faster vs ded4813 (1.529 -> 1.424 us/record throughput cost, -6.9%)",
+            "previous_recorded_at_utc": "2026-12-18T18:20:01+00:00",
+            "previous_commit": "ded4813857fbc31ca0c30763752961c4b935cf12",
+            "previous_short_commit": "ded4813",
+            "tolerance_pct": 2.0
+          }
+        },
+        {
+          "name": "standard_null_sink",
+          "label": "Standard timer, null sink",
+          "env": {
+            "SCOPE_TIMER_BENCH_SINK": "NULL",
+            "SCOPE_TIMER_WALLTIME": "0"
+          },
+          "binary": "./build-review/benchmark-build/Benchmark",
+          "scenario": "hotpath-bench",
+          "iterations": 5,
+          "runs": 8,
+          "instrumentation_probe": {
+            "protocol": 2,
+            "identity": "ScopeTimerBenchmark",
+            "instrumentation": "enabled"
+          },
+          "timing_method": "steady-clock-v1",
+          "pair_orders": [
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ]
+          ],
+          "run_sequence": [
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled"
+          ],
+          "disabled_mean_s": 0.00610061975,
+          "disabled_median_s": 0.006079646,
+          "enabled_mean_s": 0.008468651,
+          "enabled_median_s": 0.0084224165,
+          "delta_mean_s": 0.00236803125,
+          "delta_median_s": 0.002352124999999999,
+          "overhead_mean_pct": 38.82431141806767,
+          "overhead_median_pct": 38.80891886617531,
+          "disabled_min_s": 0.006052917,
+          "disabled_max_s": 0.006233958,
+          "enabled_min_s": 0.008378583,
+          "enabled_max_s": 0.008706042,
+          "enabled_log_lines": 0,
+          "enabled_log_bytes": 0,
+          "expected_enabled_records": 76807,
+          "per_record_denominator": 76807,
+          "profile_emits_output": false,
+          "disabled_log_exists": false,
+          "thread_count": 1,
+          "per_record_measurement": "single_thread_cost_estimate",
+          "throughput_cost_per_record_us": 0.03083093012355645,
+          "comparison_to_main_baseline": {
+            "indicator": "=",
+            "status": "unchanged",
+            "metric": "throughput_cost_per_record_us",
+            "unit": "us/record throughput cost",
+            "previous_value": 0.031329880414545555,
+            "current_value": 0.03083093012355645,
+            "delta_value": -0.0004989502909891058,
+            "delta_pct": -1.5925700461896997,
+            "summary": "unchanged vs ded4813 (0.031 -> 0.031 us/record throughput cost, -1.6%)",
+            "previous_recorded_at_utc": "2026-12-18T18:20:01+00:00",
+            "previous_commit": "ded4813857fbc31ca0c30763752961c4b935cf12",
+            "previous_short_commit": "ded4813",
+            "tolerance_pct": 2.0
+          }
+        },
+        {
+          "name": "buffered_single_thread",
+          "label": "Standard timer, buffered sink",
+          "env": {
+            "SCOPE_TIMER_BENCH_SINK": "BUFFERED",
+            "SCOPE_TIMER_WALLTIME": "0"
+          },
+          "binary": "./build-review/benchmark-build/Benchmark",
+          "scenario": "hotpath-bench",
+          "iterations": 5,
+          "runs": 8,
+          "instrumentation_probe": {
+            "protocol": 2,
+            "identity": "ScopeTimerBenchmark",
+            "instrumentation": "enabled"
+          },
+          "timing_method": "steady-clock-v1",
+          "pair_orders": [
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ]
+          ],
+          "run_sequence": [
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled"
+          ],
+          "disabled_mean_s": 0.006103161375,
+          "disabled_median_s": 0.006089604,
+          "enabled_mean_s": 0.009539656125,
+          "enabled_median_s": 0.0095012915,
+          "delta_mean_s": 0.00343649475,
+          "delta_median_s": 0.0033919790000000003,
+          "overhead_mean_pct": 56.316770772417634,
+          "overhead_median_pct": 55.867523096026744,
+          "disabled_min_s": 0.006052083,
+          "disabled_max_s": 0.006155125,
+          "enabled_min_s": 0.009385,
+          "enabled_max_s": 0.009700208,
+          "enabled_log_lines": 76807,
+          "enabled_log_bytes": 9755545,
+          "expected_enabled_records": 76807,
+          "per_record_denominator": 76807,
+          "profile_emits_output": true,
+          "disabled_log_exists": false,
+          "thread_count": 1,
+          "per_record_measurement": "single_thread_cost_estimate",
+          "throughput_cost_per_record_us": 0.04474194734854896,
+          "comparison_to_main_baseline": {
+            "indicator": "=",
+            "status": "unchanged",
+            "metric": "throughput_cost_per_record_us",
+            "unit": "us/record throughput cost",
+            "previous_value": 0.04408526729334566,
+            "current_value": 0.04474194734854896,
+            "delta_value": 0.0006566800552033,
+            "delta_pct": 1.4895680473789958,
+            "summary": "unchanged vs ded4813 (0.044 -> 0.045 us/record throughput cost, +1.5%)",
+            "previous_recorded_at_utc": "2026-12-18T18:20:01+00:00",
+            "previous_commit": "ded4813857fbc31ca0c30763752961c4b935cf12",
+            "previous_short_commit": "ded4813",
+            "tolerance_pct": 2.0
+          }
+        },
+        {
+          "name": "buffered_threaded",
+          "label": "Standard timer, buffered sink (threaded stress)",
+          "env": {
+            "SCOPE_TIMER_BENCH_SINK": "BUFFERED",
+            "SCOPE_TIMER_BENCH_SINK_BYTES": "4096",
+            "SCOPE_TIMER_BENCH_THREADS": "4",
+            "SCOPE_TIMER_WALLTIME": "0"
+          },
+          "binary": "./build-review/benchmark-build/Benchmark",
+          "scenario": "hotpath-bench",
+          "iterations": 5,
+          "runs": 8,
+          "instrumentation_probe": {
+            "protocol": 2,
+            "identity": "ScopeTimerBenchmark",
+            "instrumentation": "enabled"
+          },
+          "timing_method": "steady-clock-v1",
+          "pair_orders": [
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ]
+          ],
+          "run_sequence": [
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled"
+          ],
+          "disabled_mean_s": 0.0068161145,
+          "disabled_median_s": 0.006769,
+          "enabled_mean_s": 0.08375373462499999,
+          "enabled_median_s": 0.0826837295,
+          "delta_mean_s": 0.076937620125,
+          "delta_median_s": 0.075757146,
+          "overhead_mean_pct": 1129.212700717191,
+          "overhead_median_pct": 1107.1384111128382,
+          "disabled_min_s": 0.006719417,
+          "disabled_max_s": 0.00713375,
+          "enabled_min_s": 0.080298959,
+          "enabled_max_s": 0.088898167,
+          "enabled_log_lines": 307207,
+          "enabled_log_bytes": 39026971,
+          "expected_enabled_records": 307207,
+          "per_record_denominator": 307207,
+          "profile_emits_output": true,
+          "disabled_log_exists": false,
+          "thread_count": 4,
+          "per_record_measurement": "aggregate_throughput_cost",
+          "throughput_cost_per_record_us": 0.2504422754852591,
+          "comparison_to_main_baseline": {
+            "indicator": "=",
+            "status": "unchanged",
+            "metric": "throughput_cost_per_record_us",
+            "unit": "us/record throughput cost",
+            "previous_value": 0.24822100204422423,
+            "current_value": 0.2504422754852591,
+            "delta_value": 0.002221273441034871,
+            "delta_pct": 0.8948773160778387,
+            "summary": "unchanged vs ded4813 (0.248 -> 0.250 us/record throughput cost, +0.9%)",
+            "previous_recorded_at_utc": "2026-12-18T18:20:01+00:00",
+            "previous_commit": "ded4813857fbc31ca0c30763752961c4b935cf12",
+            "previous_short_commit": "ded4813",
+            "tolerance_pct": 2.0
+          }
+        },
+        {
+          "name": "async_threaded",
+          "label": "Standard timer, async sink",
+          "env": {
+            "SCOPE_TIMER_BENCH_SINK": "ASYNC",
+            "SCOPE_TIMER_BENCH_SINK_BYTES": "65536",
+            "SCOPE_TIMER_BENCH_THREADS": "4",
+            "SCOPE_TIMER_WALLTIME": "0"
+          },
+          "binary": "./build-review/benchmark-build/Benchmark",
+          "scenario": "hotpath-bench",
+          "iterations": 5,
+          "runs": 8,
+          "instrumentation_probe": {
+            "protocol": 2,
+            "identity": "ScopeTimerBenchmark",
+            "instrumentation": "enabled"
+          },
+          "timing_method": "steady-clock-v1",
+          "pair_orders": [
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ]
+          ],
+          "run_sequence": [
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled"
+          ],
+          "disabled_mean_s": 0.0069084895,
+          "disabled_median_s": 0.006888479,
+          "enabled_mean_s": 0.010070677125,
+          "enabled_median_s": 0.010036208500000001,
+          "delta_mean_s": 0.003162187625,
+          "delta_median_s": 0.0030822714999999994,
+          "overhead_mean_pct": 45.783109670721075,
+          "overhead_median_pct": 44.90960961997893,
+          "disabled_min_s": 0.00681675,
+          "disabled_max_s": 0.007098667,
+          "enabled_min_s": 0.009814,
+          "enabled_max_s": 0.0104325,
+          "enabled_log_lines": 307207,
+          "enabled_log_bytes": 39026977,
+          "expected_enabled_records": 307207,
+          "per_record_denominator": 307207,
+          "profile_emits_output": true,
+          "disabled_log_exists": false,
+          "thread_count": 4,
+          "per_record_measurement": "aggregate_throughput_cost",
+          "throughput_cost_per_record_us": 0.01029334495958751,
+          "comparison_to_main_baseline": {
+            "indicator": "slower",
+            "status": "slower",
+            "metric": "throughput_cost_per_record_us",
+            "unit": "us/record throughput cost",
+            "previous_value": 0.009891250850403798,
+            "current_value": 0.01029334495958751,
+            "delta_value": 0.0004020941091837111,
+            "delta_pct": 4.065149244165576,
+            "summary": "slower vs ded4813 (0.010 -> 0.010 us/record throughput cost, +4.1%)",
+            "previous_recorded_at_utc": "2026-12-18T18:20:01+00:00",
+            "previous_commit": "ded4813857fbc31ca0c30763752961c4b935cf12",
+            "previous_short_commit": "ded4813",
+            "tolerance_pct": 2.0
+          }
+        },
+        {
+          "name": "hotpath_async_threaded",
+          "label": "Hot-path timer, async sink",
+          "env": {
+            "SCOPE_TIMER_BENCH_SINK": "ASYNC",
+            "SCOPE_TIMER_BENCH_SINK_BYTES": "65536",
+            "SCOPE_TIMER_BENCH_THREADS": "4",
+            "SCOPE_TIMER_BENCH_TIMER": "HOTPATH",
+            "SCOPE_TIMER_WALLTIME": "0"
+          },
+          "binary": "./build-review/benchmark-build/Benchmark",
+          "scenario": "hotpath-bench",
+          "iterations": 5,
+          "runs": 8,
+          "instrumentation_probe": {
+            "protocol": 2,
+            "identity": "ScopeTimerBenchmark",
+            "instrumentation": "enabled"
+          },
+          "timing_method": "steady-clock-v1",
+          "pair_orders": [
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ]
+          ],
+          "run_sequence": [
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled"
+          ],
+          "disabled_mean_s": 0.006811760375,
+          "disabled_median_s": 0.006818354,
+          "enabled_mean_s": 0.009151135625000001,
+          "enabled_median_s": 0.009130958500000001,
+          "delta_mean_s": 0.00233937525,
+          "delta_median_s": 0.00232175,
+          "overhead_mean_pct": 34.34382221832756,
+          "overhead_median_pct": 34.06441273464684,
+          "disabled_min_s": 0.006748541,
+          "disabled_max_s": 0.00686175,
+          "enabled_min_s": 0.00908675,
+          "enabled_max_s": 0.009354417,
+          "enabled_log_lines": 307207,
+          "enabled_log_bytes": 9223254,
+          "expected_enabled_records": 307207,
+          "per_record_denominator": 307207,
+          "profile_emits_output": true,
+          "disabled_log_exists": false,
+          "thread_count": 4,
+          "per_record_measurement": "aggregate_throughput_cost",
+          "throughput_cost_per_record_us": 0.00761498029016266,
+          "comparison_to_main_baseline": {
+            "indicator": "slower",
+            "status": "slower",
+            "metric": "throughput_cost_per_record_us",
+            "unit": "us/record throughput cost",
+            "previous_value": 0.0030209512641313505,
+            "current_value": 0.00761498029016266,
+            "delta_value": 0.004594029026031309,
+            "delta_pct": 152.07226546742336,
+            "summary": "slower vs ded4813 (0.003 -> 0.008 us/record throughput cost, +152.1%)",
+            "previous_recorded_at_utc": "2026-12-18T18:20:01+00:00",
+            "previous_commit": "ded4813857fbc31ca0c30763752961c4b935cf12",
+            "previous_short_commit": "ded4813",
+            "tolerance_pct": 2.0
+          }
+        },
+        {
+          "name": "hotpath_null_sink",
+          "label": "Hot-path timer, null sink",
+          "env": {
+            "SCOPE_TIMER_BENCH_SINK": "NULL",
+            "SCOPE_TIMER_BENCH_TIMER": "HOTPATH",
+            "SCOPE_TIMER_WALLTIME": "0"
+          },
+          "binary": "./build-review/benchmark-build/Benchmark",
+          "scenario": "hotpath-bench",
+          "iterations": 5,
+          "runs": 8,
+          "instrumentation_probe": {
+            "protocol": 2,
+            "identity": "ScopeTimerBenchmark",
+            "instrumentation": "enabled"
+          },
+          "timing_method": "steady-clock-v1",
+          "pair_orders": [
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            [
+              "enabled",
+              "disabled"
+            ]
+          ],
+          "run_sequence": [
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled",
+            "disabled",
+            "enabled",
+            "enabled",
+            "disabled"
+          ],
+          "disabled_mean_s": 0.0062527395,
+          "disabled_median_s": 0.006239708,
+          "enabled_mean_s": 0.008293698,
+          "enabled_median_s": 0.0081223545,
+          "delta_mean_s": 0.0020409584999999996,
+          "delta_median_s": 0.0020638544999999997,
+          "overhead_mean_pct": 32.63494815924193,
+          "overhead_median_pct": 33.167590624008795,
+          "disabled_min_s": 0.006056625,
+          "disabled_max_s": 0.006482916,
+          "enabled_min_s": 0.008050708,
+          "enabled_max_s": 0.0086525,
+          "enabled_log_lines": 0,
+          "enabled_log_bytes": 0,
+          "expected_enabled_records": 76807,
+          "per_record_denominator": 76807,
+          "profile_emits_output": false,
+          "disabled_log_exists": false,
+          "thread_count": 1,
+          "per_record_measurement": "single_thread_cost_estimate",
+          "throughput_cost_per_record_us": 0.026572558490762555,
+          "comparison_to_main_baseline": {
+            "indicator": "slower",
+            "status": "slower",
+            "metric": "throughput_cost_per_record_us",
+            "unit": "us/record throughput cost",
+            "previous_value": 0.010420804744359238,
+            "current_value": 0.026572558490762555,
+            "delta_value": 0.01615175374640332,
+            "delta_pct": 154.99526325110574,
+            "summary": "slower vs ded4813 (0.010 -> 0.027 us/record throughput cost, +155.0%)",
+            "previous_recorded_at_utc": "2026-12-18T18:20:01+00:00",
+            "previous_commit": "ded4813857fbc31ca0c30763752961c4b935cf12",
+            "previous_short_commit": "ded4813",
+            "tolerance_pct": 2.0
+          }
+        }
+      ]
     }
   ]
 }

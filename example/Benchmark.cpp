@@ -208,8 +208,9 @@ private:
     bool null_{false};
 };
 
-static void hotPathBenchmarkWorker(int rounds, BenchTimerMode timerMode) {
-    const auto batch = workload::makeTelemetryBatch(256U);
+static void hotPathBenchmarkWorker(
+    int rounds, BenchTimerMode timerMode, const std::vector<TelemetryEvent>& batch
+) {
     TelemetryTotals totals{};
 
     for (int round = 0; round < rounds; ++round) {
@@ -228,13 +229,14 @@ static void hotPathBenchmarkWorker(int rounds, BenchTimerMode timerMode) {
 }
 
 static void hotPathBenchmark(int iterations, const BenchmarkRuntimeOptions& runtimeOptions) {
+    constexpr std::size_t batchSize = 256U;
     const int rounds = std::max(1, iterations) * 12;
     const int threadCount = runtimeOptions.threadCount;
     const BenchTimerMode timerMode = runtimeOptions.timerMode;
 
     const auto timerRecords = static_cast<std::uint64_t>(iterations)
         * static_cast<std::uint64_t>(rounds)
-        * 256U
+        * batchSize
         * static_cast<std::uint64_t>(threadCount);
     if (timerRecords > options::MaxBenchmarkTimerRecords) {
         throw options::OptionError(
@@ -245,32 +247,20 @@ static void hotPathBenchmark(int iterations, const BenchmarkRuntimeOptions& runt
     }
 
     SCOPE_TIMER("hotPath:benchmark");
+    // All workers process the same immutable input. Allocate it before
+    // launching them so allocation failures reach the CLI's error handler.
+    const auto batch = workload::makeTelemetryBatch(batchSize);
     if (threadCount == 1) {
-        hotPathBenchmarkWorker(rounds, timerMode);
+        hotPathBenchmarkWorker(rounds, timerMode, batch);
         return;
     }
 
-    const auto workerCount = static_cast<std::size_t>(threadCount);
-    std::vector<std::exception_ptr> failures(workerCount);
-    {
-        // Declare workers after the error slots so threads join before those
-        // slots are destroyed, including when thread creation fails.
-        std::vector<std::jthread> workers;
-        workers.reserve(workerCount);
-        for (auto& failure : failures) {
-            workers.emplace_back([rounds, timerMode, &failure] {
-                try {
-                    hotPathBenchmarkWorker(rounds, timerMode);
-                } catch (...) {
-                    failure = std::current_exception();
-                }
-            });
-        }
-    }
-    for (const auto& failure : failures) {
-        if (failure) {
-            std::rethrow_exception(failure);
-        }
+    std::vector<std::jthread> workers;
+    workers.reserve(static_cast<std::size_t>(threadCount));
+    for (int i = 0; i < threadCount; ++i) {
+        workers.emplace_back([rounds, timerMode, &batch] {
+            hotPathBenchmarkWorker(rounds, timerMode, batch);
+        });
     }
 }
 
