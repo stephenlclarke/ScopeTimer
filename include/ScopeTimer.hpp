@@ -52,6 +52,7 @@
  *     Specifies the directory path where the log file `ScopeTimer.log` is created.
  *     Defaults to `/tmp` on POSIX. On Windows, TEMP, then TMP, then the current
  *     directory is used. The selected directory must already exist and be writable.
+ *     Set the directory from trusted process configuration.
  *
  * - SCOPE_TIMER_FLUSH_N:
  *     Specifies the number of log lines between direct custom sink flush hook calls.
@@ -107,7 +108,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
-#include <deque>
 #include <fcntl.h>
 #include <functional>
 #include <limits>
@@ -1047,7 +1047,7 @@ namespace xyzzy::scopetimer {
             std::mutex mutex;
             std::condition_variable ready;
             std::condition_variable drained;
-            std::deque<AsyncSinkBatch> queue;
+            std::vector<AsyncSinkBatch> queue;
             std::vector<AsyncSinkBatch> recycled;
             std::thread worker;
             std::size_t queuedBytes{0U};
@@ -1141,7 +1141,7 @@ namespace xyzzy::scopetimer {
         }
 #endif
 
-        static inline void defaultSinkWriteBatches(const std::deque<AsyncSinkBatch>& batches) noexcept {
+        static inline void defaultSinkWriteBatches(const std::vector<AsyncSinkBatch>& batches) noexcept {
 #if !defined(_WIN32)
             constexpr std::size_t MaxIovecs = 64U;
             std::array<::iovec, MaxIovecs> iovecs{};
@@ -1189,8 +1189,10 @@ namespace xyzzy::scopetimer {
         static inline void runAsyncSinkWorker() noexcept {
             auto& workerState = asyncSinkState();
             asyncSinkWorkerActive_ = true;
+            // Empty vectors need no allocation. Reuse queue storage on each
+            // swap so an idle worker never allocates outside a guarded path.
+            std::vector<AsyncSinkBatch> pending;
             for (;;) {
-                std::deque<AsyncSinkBatch> pending;
                 {
                     std::unique_lock lock(workerState.mutex);
                     workerState.ready.wait(lock, [&workerState] {
@@ -1233,6 +1235,7 @@ namespace xyzzy::scopetimer {
                             }
                         }
                     }
+                    pending.clear();
                     workerState.writing = false;
                     if (workerState.queue.empty()) {
                         workerState.drained.notify_all();
@@ -1697,6 +1700,9 @@ namespace xyzzy::scopetimer {
         }
 
         static inline std::size_t fmtNanos(long long ns, char* out, size_t outSz) noexcept {
+            if (outSz == 0U) {
+                return 0U;
+            }
             char* cur = out;
             const char* end = out + outSz;
             if (auto* next = appendUnsignedToBuffer(cur, end, static_cast<unsigned long long>(ns)); next) {
@@ -1705,10 +1711,10 @@ namespace xyzzy::scopetimer {
             }
             if (cur < end) {
                 *cur = '\0';
-            } else if (outSz) {
-                out[outSz - 1] = '\0';
+                return static_cast<std::size_t>(cur - out);
             }
-            return static_cast<std::size_t>(cur - out);
+            out[outSz - 1] = '\0';
+            return outSz - 1;
         }
 
         /**
@@ -1848,10 +1854,10 @@ namespace xyzzy::scopetimer {
 
             if (cur < end) {
                 *cur = '\0';
-            } else if (outSz) {
-                out[outSz - 1] = '\0';
+                return static_cast<std::size_t>(cur - out);
             }
-            return static_cast<std::size_t>(cur - out);
+            out[outSz - 1] = '\0';
+            return outSz - 1;
         }
 
         /**
@@ -2180,6 +2186,11 @@ namespace xyzzy::scopetimer {
             return true;
         }
 
+        std::string_view label() const noexcept {
+            return label_;
+        }
+
+    private:
         std::string_view label_{ "ScopeTimer" }; ///< Label for the log output.
         std::array<char, 128> labelBuffer_{};
         std::string labelHeapStorage_;
@@ -2302,7 +2313,7 @@ namespace xyzzy::scopetimer {
                 len = buildHotPathLogLine(
                     lineBuf.data,
                     sizeof(lineBuf.data),
-                    label_,
+                    label(),
                     fmtBufs.elapsedBuf,
                     fmtBufs.elapsedLen
                 );
@@ -2317,7 +2328,7 @@ namespace xyzzy::scopetimer {
                 fmtBufs.elapsedLen = static_cast<std::uint8_t>(formatElapsed(elapsedNs, fmtBufs.elapsedBuf, sizeof(fmtBufs.elapsedBuf)));
 
                 len = buildLogLine(lineBuf.data, sizeof(lineBuf.data), LogLineFields{
-                    label_,
+                    label(),
                     threadNum_,
                     where_,
                     std::string_view{startWallFormatted_, startWallFormattedLen_},
@@ -2458,21 +2469,6 @@ namespace xyzzy::scopetimer {
         std::string whereHeapStorage_;
         uint32_t threadNum_{0}; ///< Unique thread ID number.
 
-        static inline bool labelUsesLocalBufferForTests(const ScopeTimer& timer) noexcept {
-            const char* ptr = timer.label_.data();
-            const char* begin = timer.labelBuffer_.data();
-            const char* end = begin + timer.labelBuffer_.size();
-            return ptr >= begin && ptr < end;
-        }
-
-        static inline bool labelUsesHeapForTests(const ScopeTimer& timer) noexcept {
-            return !timer.labelHeapStorage_.empty() && timer.label_.data() == timer.labelHeapStorage_.data();
-        }
-
-        static inline bool labelUsesBorrowedStorageForTests(const ScopeTimer& timer) noexcept {
-            return !labelUsesLocalBufferForTests(timer) && !labelUsesHeapForTests(timer);
-        }
-
         /**
          * I store both a steady_clock (startSteady_) and a system_clock (startWall_) timestamp:
          * - startSteady_: Used for computing precise elapsed durations, immune to system clock changes.
@@ -2531,7 +2527,7 @@ namespace xyzzy::scopetimer {
                 auto& buffers = formatBuffers();
                 const auto elapsedLen = formatElapsedNanos(elapsed, buffers.elapsedBuf, sizeof(buffers.elapsedBuf));
                 auto& line = lineBuffer();
-                emitLine(line.data, buildHotPathLogLine(line.data, sizeof(line.data), label_, buffers.elapsedBuf, elapsedLen));
+                emitLine(line.data, buildHotPathLogLine(line.data, sizeof(line.data), label(), buffers.elapsedBuf, elapsedLen));
             }
             HotPathTimer(const HotPathTimer&) = delete;
             HotPathTimer& operator=(const HotPathTimer&) = delete;
@@ -2831,6 +2827,7 @@ inline void xyzzy::scopetimer::detail::SinkRuntime::asyncSinkWrite(const char* d
         return;
     }
     if (len > MaxAsyncSinkQueuedBytes) {
+        recordDroppedPayload(data, len);
         return;
     }
 

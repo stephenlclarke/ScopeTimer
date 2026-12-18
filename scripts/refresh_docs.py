@@ -201,6 +201,7 @@ def refresh_build_doc(
         "build directory through to the scanner so out-of-tree builds analyze",
         "the right artifacts. To stay within the free-tier branch limit, both",
         "the local target and GitHub Actions restrict Sonar scans to `main`.",
+        "Both use the full Git commit SHA as the Sonar project version.",
         "",
         "`leak_check` runs `scopetimer_tests` under the native leak detector",
         "for the current platform: `leaks` on macOS and `valgrind` on Linux.",

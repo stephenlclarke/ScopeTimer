@@ -183,6 +183,16 @@ public:
     }
 
 private:
+    static bool labelUsesLocalBufferForTests(const ScopeTimer& timer) noexcept {
+        return timer.label_.data() == timer.labelBuffer_.data();
+    }
+
+    static bool labelUsesBorrowedStorageForTests(const ScopeTimer& timer) noexcept {
+        const bool usesHeap = !timer.labelHeapStorage_.empty()
+            && timer.label_.data() == timer.labelHeapStorage_.data();
+        return !labelUsesLocalBufferForTests(timer) && !usesHeap;
+    }
+
     // ------------------ tiny test harness ------------------
     static inline void expect(bool cond, const char* msg) {
         if (!cond) {
@@ -224,8 +234,8 @@ private:
         ::xyzzy::scopetimer::detail::LabelData data
     ) {
         ::xyzzy::scopetimer::ScopeTimer timer("tests:label:probe", std::move(data));
-        bool local = ::xyzzy::scopetimer::ScopeTimer::labelUsesLocalBufferForTests(timer);
-        bool borrowed = ::xyzzy::scopetimer::ScopeTimer::labelUsesBorrowedStorageForTests(timer);
+        bool local = labelUsesLocalBufferForTests(timer);
+        bool borrowed = labelUsesBorrowedStorageForTests(timer);
         std::string ownMsg = std::string(scenario) + " (local buffer)";
         expect(local == expectLocal, ownMsg.c_str());
         std::string borrowedMsg = std::string(scenario) + " (borrowed)";
@@ -403,7 +413,7 @@ private:
         { SCOPE_TIMER(timer); SCOPE_TIMER_IF(true, timer); SCOPE_TIMER_HOT_PATH(timer); }
         char label[64] = "hello";
         { SCOPE_TIMER(label); }
-        { ScopeTimer timer("array", label); }
+        { ScopeTimer arrayTimer("array", label); }
         { SCOPE_TIMER_HOT_PATH(label); }
         const char unterminated[] = {'a', 'b', 'c'};
         { SCOPE_TIMER(unterminated); }
@@ -483,7 +493,7 @@ private:
         }
         const auto failedWrites = ScopeTimer::droppedRecords();
         ScopeTimer::writeFdBestEffort(-1, "failed\n", 7U);
-        std::deque<ScopeTimer::AsyncSinkBatch> batches;
+        std::vector<ScopeTimer::AsyncSinkBatch> batches;
         batches.push_back({{'f', '\n'}, 2U});
         ScopeTimer::closeLogFdForTests();
         ScopeTimer::resetLogDirectoryForTests(s_test_log_directory + "/missing");
@@ -493,8 +503,7 @@ private:
         expect(ScopeTimer::droppedRecords() == failedWrites + 3U,
                "file open and write failures count undelivered records");
         const auto before = ScopeTimer::droppedRecords();
-        // No worker: submission must fail observably, without dereferencing
-        // test-only imaginary oversized payloads.
+        // No worker: submission must fail observably.
         ScopeTimer::asyncSinkWrite("first\nsecond\n", 13U);
         expect(ScopeTimer::droppedRecords() == before + 2U,
                "failed async submission counts every dropped record");
@@ -951,7 +960,7 @@ private:
         std::string dynamicLabel = "tests:pmr_label:" + std::to_string(::getpid());
         {
             ::xyzzy::scopetimer::ScopeTimer timer("tests:pmr_scope", dynamicLabel);
-            expect(::xyzzy::scopetimer::ScopeTimer::labelUsesLocalBufferForTests(timer),
+            expect(labelUsesLocalBufferForTests(timer),
                    "label stored in timer-local buffer for dynamic label when it fits");
         }
         ::xyzzy::scopetimer::ScopeTimer::setLogSinkForTests(nullptr, nullptr);
@@ -967,7 +976,7 @@ private:
 
     static void test_scope_timer_literal_ctor_borrows_label() {
         ::xyzzy::scopetimer::ScopeTimer timer("tests:label:ctor_scope", "tests:label:ctor_literal");
-        expect(::xyzzy::scopetimer::ScopeTimer::labelUsesLocalBufferForTests(timer),
+        expect(labelUsesLocalBufferForTests(timer),
                "ScopeTimer literal ctor owns label storage");
         timer.disabled_ = true;
     }
@@ -1289,11 +1298,11 @@ private:
         }
         expect(queueStayedBounded, "async sink drops records when its queue budget is exhausted");
 
-        ::xyzzy::scopetimer::ScopeTimer::asyncSinkWrite(
-            "oversized",
-            ::xyzzy::scopetimer::ScopeTimer::MaxAsyncSinkQueuedBytes + 1U
-        );
-        expect(true, "async sink rejects records larger than its queue budget");
+        const std::string oversized(ScopeTimer::MaxAsyncSinkQueuedBytes + 1U, 'x');
+        const auto before = ScopeTimer::droppedRecords();
+        ScopeTimer::asyncSinkWrite(oversized.data(), oversized.size());
+        expect(ScopeTimer::droppedRecords() == before + 1U,
+               "async sink counts records rejected for exceeding the queue budget");
     }
 
     static void test_async_sink_flushes_on_disable() {
@@ -1738,8 +1747,9 @@ private:
 
         char exactBuf[6] = {'x', 'x', 'x', 'x', 'x', 'x'};
         len = ::xyzzy::scopetimer::ScopeTimer::formatElapsedImpl(1ULL, 2U, 's', exactBuf, sizeof(exactBuf));
-        expect(len == sizeof(exactBuf) && exactBuf[sizeof(exactBuf) - 1U] == '\0',
-               "formatElapsedImpl terminates exact-fit buffers at the last byte");
+        expect(len == sizeof(exactBuf) - 1U && std::string_view(exactBuf, len) == "1.002"
+               && exactBuf[sizeof(exactBuf) - 1U] == '\0',
+               "formatElapsedImpl reports the payload length without the terminator");
     }
 
     static void test_fmt_nanos_handles_truncation_and_zero_buffer() {
@@ -1749,8 +1759,8 @@ private:
 
         char tinyBuf[1] = {'x'};
         len = ::xyzzy::scopetimer::ScopeTimer::fmtNanos(9LL, tinyBuf, sizeof(tinyBuf));
-        expect(len == 1U && tinyBuf[0] == '\0',
-               "fmtNanos truncates cleanly when only the numeric part fits");
+        expect(len == 0U && tinyBuf[0] == '\0',
+               "fmtNanos excludes the terminator when the numeric part fills the buffer");
 
         char okBuf[8] = {};
         len = ::xyzzy::scopetimer::ScopeTimer::fmtNanos(42LL, okBuf, sizeof(okBuf));
@@ -1853,7 +1863,7 @@ private:
         ::xyzzy::scopetimer::ScopeTimer::resetLogDirectoryForTests(invalidDir);
         ::xyzzy::scopetimer::ScopeTimer::closeLogFdForTests();
 
-        std::deque<::xyzzy::scopetimer::ScopeTimer::AsyncSinkBatch> invalidBatches;
+        std::vector<::xyzzy::scopetimer::ScopeTimer::AsyncSinkBatch> invalidBatches;
         invalidBatches.push_back({});
         invalidBatches.back().data = {'x'};
         invalidBatches.back().size = 1U;
@@ -1866,7 +1876,7 @@ private:
         ::xyzzy::scopetimer::ScopeTimer::resetLogDirectoryForTests(s_test_log_directory);
         ::xyzzy::scopetimer::ScopeTimer::closeLogFdForTests();
 
-        std::deque<::xyzzy::scopetimer::ScopeTimer::AsyncSinkBatch> batches;
+        std::vector<::xyzzy::scopetimer::ScopeTimer::AsyncSinkBatch> batches;
         batches.push_back({});
         for (int i = 0; i < 65; ++i) {
             ::xyzzy::scopetimer::ScopeTimer::AsyncSinkBatch batch;

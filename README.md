@@ -136,7 +136,7 @@ the macro arguments are expanded **before** token pasting.
   default is `/tmp` on POSIX; on Windows, ScopeTimer uses `TEMP`, then `TMP`,
   then the current directory. Logging is best-effort: ScopeTimer does not create
   missing parent directories and silently drops a record if the file cannot be
-  opened.
+  opened. Set the directory from trusted process configuration.
 - `SCOPE_TIMER_FLUSH_N` - Invoke the direct custom sink flush hook every N lines
   (default 4096, max 1,000,000). Thread-buffered and async modes flush based on
   their byte threshold and teardown instead. The default file sink uses
