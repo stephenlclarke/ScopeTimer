@@ -2,6 +2,9 @@
 
 # ScopeTimer #
 
+[![Platform: macOS · C++20](https://img.shields.io/badge/apple-macOS%20%C2%B7%20C%2B%2B20-lightgrey?logo=apple&logoColor=white)](#build-and-verification)
+[![Platform: Windows C++20 · limited testing](https://img.shields.io/badge/windows-C%2B%2B20%20%C2%B7%20limited%20testing-lightgrey?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOSAxOSI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoOXY5SDB6bTEwIDBoOXY5aC05ek0wIDEwaDl2OUgwem0xMCAwaDl2OWgtOXoiLz48L3N2Zz4%3D)](#build-and-verification)
+[![Platform: Linux C++20 · CI](https://img.shields.io/badge/linux-C%2B%2B20%20%C2%B7%20CI-lightgrey?logo=linux)](#build-and-verification)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_ScopeTimer&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_ScopeTimer)
 [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_ScopeTimer&metric=bugs)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_ScopeTimer)
 [![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=stephenlclarke_ScopeTimer&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=stephenlclarke_ScopeTimer)
